@@ -695,7 +695,7 @@ function currentQ(){return s&&['final-question','final-result'].includes(s.phase
 function draw(){const q=currentQ();if(!q)return;const questionOpen=s.phase==='question'||s.phase==='final-question';$('stage').classList.toggle('qf-question-open',questionOpen);if(questionOpen)window.QFBreak?.clear();const final=['final-question','final-result'].includes(s.phase),key=s.id+':'+s.round+':'+(final?'final'+s.finalCount:'normal');$('mode').textContent=s.practice?(s.review==='culture'?'문화·스포츠 검수 연습':s.review?'과학·우주 검수 연습':'혼자 연습'):final?'결승 '+s.finalCount+'/'+(s.maxFinalQuestions||(s.online?3:R.CFG.maxFinalQuestions)):q.type==='majority'?'패자부활':'13인 AI 체험';$('cat').textContent=q.categoryLabel||q.category;$('diff').textContent=final?'비공개 선택':q.type==='majority'?'이벤트':q.difficulty<=2?'쉬움':q.difficulty===3?'보통':'어려움';$('round').textContent=final?'FINAL':s.round+' / 10';$('prompt').textContent=q.prompt;if(token!==key){token=key;$('answers').innerHTML=q.choices.map((v,i)=>'<button type="button" data-i="'+i+'"><b>'+choiceMark(q,i)+'</b><span>'+esc(isOX(q)?(i===0?'\ub9de\ub2e4':'\uc544\ub2c8\ub2e4'):v)+'</span></button>').join('');$('answers').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(+b.dataset.i));$('pens').innerHTML=FarmPens.markup(q);$('pens').querySelectorAll('.pen').forEach(p=>{p.onclick=()=>choose(+p.dataset.i);p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(+p.dataset.i)}}});$('pens').classList.toggle('two',q.choices.length===2);$('bar').style.setProperty('--w','100%');$('sec').textContent=q.type==='majority'&&q.variant!=='race'?10:8}$('result').hidden=!['result','final-result'].includes(s.phase);const dark=s.phase==='final-question';$('stage').classList.toggle('dark',dark);$('blackout').hidden=!dark;drawAnswers();drawActors()}
 function drawAnswers(){if(!s)return;queueMicrotask(()=>FarmChoiceSigns.update());const final=['final-question','final-result'].includes(s.phase),me=s.players[0],choice=final?s.finalChoices.me:me.choice;[...$('answers').children].forEach((b,i)=>{b.classList.toggle('sel',choice===i);b.classList.toggle('win',final?s.phase==='final-result'&&i===s.finalQ.answer:s.phase==='result'&&s.winners.includes(i));b.disabled=me.spectator||(final?s.phase!=='final-question'||!s.finalists.includes('me'):s.phase!=='question'||!me.alive&&s.q.type!=='majority')})}
 function drawActors(){if(s&&!s.online&&s._maskRound!==s.round){s._maskRound=s.round;BehaviorMasks.begin(s)}const q=currentQ();if(!q)return;for(const [id,el] of actors)if(!s.players.some(p=>p.id===id&&p.connected&&!p.pending)){el.remove();actors.delete(id)}const final=['final-question','final-result'].includes(s.phase),g={wait:[],out:[]};q.choices.forEach((_,i)=>g[i]=[]);const ch=p=>final?s.finalChoices[p.id]??null:p.choice;for(const p of s.players.filter(p=>p.connected&&!p.pending)){const outside=p.spectator||(final?!s.finalists.includes(p.id):p.ghost&&q.type!=='majority');(outside?g.out:ch(p)===null?g.wait:g[ch(p)]).push(p)}const a=R.alive(s),max=Math.max(0,...a.map(p=>p.correct)),leaders=a.filter(p=>p.correct===max),crown=max>0&&leaders.length===1?leaders[0].id:null;
-for(const p of s.players.filter(p=>p.connected&&!p.pending)){let el=actors.get(p.id);if(!el){el=document.createElement('div');el.innerHTML='<span class="ground"></span><div class="puppet"><img class="char" alt=""></div><span class="tiny-talk" hidden></span><span class="you" hidden>▼ YOU</span><img class="crown" alt="현재 단독 선두" hidden><span class="name"></span>';el.querySelector('.char').onclick=()=>{if(el._tapAt&&performance.now()-el._tapAt<1500)return;el._tapAt=performance.now();{const pp=(s&&s.players.find(x=>x.id===p.id))||p;CuteMotion.say(el,window.QFLines?QFLines.tap(pp):pp.ghost?'아직 안 끝났다!':['나를 믿어!','메에~','꼬꼬!','꽥!','에헴.','히힙~','천천히~','멍!','꼀꼀~','품위 있게.'][pp.l],1500)}CuteMotion.react(el,true)};$('actors').append(el);actors.set(p.id,el)}const outside=g.out.includes(p);el.className='actor'+(p.id==='me'?' mine':'')+(p.ghost&&!el._capture?' ghost':'')+(el._capture?' capturing':'')+(outside&&!el._capture?' outside':'');el.classList.toggle('crowded',(outside?g.out:ch(p)===null?g.wait:g[ch(p)]).length>4);const img=el.querySelector('.char'),src=A('rank'+p.l+'.png');if(img.getAttribute('src')!==src)img.src=src;img.alt=T[p.l][0]+' 고정 탈·복장';el.querySelector('.name').textContent=(p.ghost&&!el._capture?'👻 ':'')+(p.id==='me'?'나':p.name);window.qfActorTitle&&qfActorTitle(el,p);el.querySelector('.you').hidden=p.id!=='me';el.querySelector('.crown').src=A('crown.png');el.querySelector('.crown').hidden=p.id!==crown;let x,y;if(outside){const k=g.out.indexOf(p);x=8+k%7*14;y=85+Math.floor(k/7)*9}else if(ch(p)===null){const k=g.wait.indexOf(p);x=22+k%5*14;y=81+Math.floor(k/5)*7}else{const i=ch(p),k=g[i].indexOf(p);x=10+i%2*56+k%4*7.3;y=(i<2?43.5:70.5)-Math.floor(k/4)*2.4}CuteMotion.move(el,x,y,outside?'out':ch(p)===null?'wait':ch(p));FarmStatus.actor(p,el);let relic=el.querySelector('.legacy-relic');const highest=store.users.find(u=>u.id===p.id)?.highestTier||0;if(store.relicEnabled&&highest>p.l){if(!relic){relic=document.createElement('span');relic.className='legacy-relic';el.append(relic)}relic.title='과거 '+T[highest][0]+' · 외형 기록';relic.innerHTML=highest===8?'<i class="pig-nose"></i>':'<img src="'+A('rank'+highest+'.png')+'" alt="과거 계급">';relic.hidden=false}else if(relic)relic.hidden=true}const me=s.players[0];FarmStatus.hud();$('alive').textContent=s.practice?'혼자 연습 중':R.alive(s).length+' 생존 · '+s.players.filter(p=>p.connected&&p.ghost).length+' 유령';$('hint').textContent=final?'오답·미응답 −♥1 · 선택 비공개':q.type==='majority'?'이긴 선택 +♥1 (이미 ♥2면 계급점수 +3) · 패배·미선택 차감 없음':'일반 오답 -♥1';$('status').textContent=s.practice?'정답 '+me.correct+'개':final?s.finalists.includes('me')?'결승 참가':'결승 관전':me.ghost?'유령 관전':'생존 중';$('life').textContent=final?(s.finalHearts?.me>0?'♥'.repeat(s.finalHearts.me):'결승 관전'):s.practice?'점수 미반영':me.ghost?'👻':'♥'.repeat(me.h);$('rewardHint').textContent=s.practice?'전체 문제 순환 랜덤':'참여 확인 통과 시 완주 보상';for(const pen of $('pens').children){const i=+pen.dataset.i;pen.classList.toggle('sel',ch(me)===i);pen.classList.toggle('win',final?s.phase==='final-result'&&i===s.finalQ.answer:s.phase==='result'&&s.winners.includes(i))}}
+for(const p of s.players.filter(p=>p.connected&&!p.pending)){let el=actors.get(p.id);if(!el){el=document.createElement('div');el.innerHTML='<span class="ground"></span><div class="puppet"><img class="char" alt=""></div><span class="tiny-talk" hidden></span><span class="you" hidden>▼</span><img class="crown" alt="현재 단독 선두" hidden><span class="name"></span>';el.querySelector('.char').onclick=()=>{if(el._tapAt&&performance.now()-el._tapAt<1500)return;el._tapAt=performance.now();{const pp=(s&&s.players.find(x=>x.id===p.id))||p;CuteMotion.say(el,window.QFLines?QFLines.tap(pp):pp.ghost?'아직 안 끝났다!':['나를 믿어!','메에~','꼬꼬!','꽥!','에헴.','히힙~','천천히~','멍!','꼀꼀~','품위 있게.'][pp.l],1500)}CuteMotion.react(el,true)};$('actors').append(el);actors.set(p.id,el)}const outside=g.out.includes(p);el.className='actor'+(p.id==='me'?' mine':'')+(p.ghost&&!el._capture?' ghost':'')+(el._capture?' capturing':'')+(outside&&!el._capture?' outside':'');el.classList.toggle('crowded',(outside?g.out:ch(p)===null?g.wait:g[ch(p)]).length>4);const img=el.querySelector('.char'),src=A('rank'+p.l+'.png');if(img.getAttribute('src')!==src)img.src=src;img.alt=T[p.l][0]+' 고정 탈·복장';el.querySelector('.name').textContent=(p.ghost&&!el._capture?'👻 ':'')+p.name;window.qfActorTitle&&qfActorTitle(el,p);el.querySelector('.you').hidden=p.id!=='me';el.querySelector('.crown').src=A('crown.png');el.querySelector('.crown').hidden=p.id!==crown;let x,y;if(outside){const k=g.out.indexOf(p);x=8+k%7*14;y=85+Math.floor(k/7)*9}else if(ch(p)===null){const k=g.wait.indexOf(p);x=22+k%5*14;y=81+Math.floor(k/5)*7}else{const i=ch(p),k=g[i].indexOf(p);x=10+i%2*56+k%4*7.3;y=(i<2?43.5:70.5)-Math.floor(k/4)*2.4}CuteMotion.move(el,x,y,outside?'out':ch(p)===null?'wait':ch(p));FarmStatus.actor(p,el);let relic=el.querySelector('.legacy-relic');const highest=store.users.find(u=>u.id===p.id)?.highestTier||0;if(store.relicEnabled&&highest>p.l){if(!relic){relic=document.createElement('span');relic.className='legacy-relic';el.append(relic)}relic.title='과거 '+T[highest][0]+' · 외형 기록';relic.innerHTML=highest===8?'<i class="pig-nose"></i>':'<img src="'+A('rank'+highest+'.png')+'" alt="과거 계급">';relic.hidden=false}else if(relic)relic.hidden=true}const me=s.players[0];FarmStatus.hud();$('alive').textContent=s.practice?'혼자 연습 중':R.alive(s).length+' 생존 · '+s.players.filter(p=>p.connected&&p.ghost).length+' 유령';$('hint').textContent=final?'오답·미응답 −♥1 · 선택 비공개':q.type==='majority'?'이긴 선택 +♥1 (이미 ♥2면 계급점수 +3) · 패배·미선택 차감 없음':'일반 오답 -♥1';$('status').textContent=s.practice?'정답 '+me.correct+'개':final?s.finalists.includes('me')?'결승 참가':'결승 관전':me.ghost?'유령 관전':'생존 중';$('life').textContent=final?(s.finalHearts?.me>0?'♥'.repeat(s.finalHearts.me):'결승 관전'):s.practice?'점수 미반영':me.ghost?'👻':'♥'.repeat(me.h);$('rewardHint').textContent=s.practice?'전체 문제 순환 랜덤':'참여 확인 통과 시 완주 보상';for(const pen of $('pens').children){const i=+pen.dataset.i;pen.classList.toggle('sel',ch(me)===i);pen.classList.toggle('win',final?s.phase==='final-result'&&i===s.finalQ.answer:s.phase==='result'&&s.winners.includes(i))}}
 function showEvent(){const p=s.players.find(p=>p.id===s.authority);$('overlay').hidden=false;$('overlay').innerHTML='<article><small>'+(s.emergency?'전원 전멸 · 긴급 패자부활전':'ROUND 5 · 유령도 함께하는 회복 이벤트')+'</small><h2>'+(p?'더 평등한 선택':'유령 다수결')+'</h2>'+(p?'<p>모든 동물은 평등하다.<br>그러나 어떤 동물은 <b>더</b> 평등하다.</p><small class="quote-by">- 헛간 벽의 마지막 계명</small><img src="'+A('rank'+p.l+'.png')+'" alt="기준 동물"><strong>'+esc(p.name)+(p.ghost?' · 죽어서도 더 평등하다.':' · 특권 발동')+'</strong><p>이 동물의 최종 선택이 정답!<br>안 고르면 관리인이 대신 골라요.</p>':'<img src="'+A('rank1.png')+'" alt="양 탈"><p>생존자와 유령 모두 선택!<br>많이 모인 쪽이 정답.<br>동점은 계급 합계, 그래도 같으면 행운의 선택자!</p>')+'<div class="notice">👻 → ♥1 부활 · ♥1 → ♥2 회복<br>♥2에서 지거나 선택하지 않으면 ♥1<br>♥1·유령은 지거나 선택하지 않아도 그대로<br>마지막 5초 소등<br>부활전은 한 판에 한 번만 열립니다.</div><small id="introCountdown">7초 후 시작</small><small>설명 후 답변 10초가 따로 시작됩니다.</small></article>'}
 function board(){if(!s)return;const a=s.final||R.baseStandings(s);modal('현재 판 순위',a.map(p=>'<div class="row '+(p.id==='me'?'me':'')+'"><b>'+(p.place||'—')+'</b><img src="'+A('rank'+p.l+'.png')+'" alt=""><span>'+(window.qfTH?qfTH(p):'')+esc(p.name)+'<small>'+(p.ghost?'유령':'생존')+' · 정답 '+p.correct+'</small></span><b>'+(s.phase==='ended'?'+'+p.award+'P':'미정산')+'</b></div>').join('')+'<p>진행 중 순위는 임시입니다. 최종 동률은 결승·추첨으로 가릅니다.</p>')}
 function tiers(){const u=rankAll().get('me');modal('계급 · 현재 자리와 지난 흔적','<p>하위4계급은 누적 성장. 상위는 매달 1일 누적 순위로 정원을 다시 정하며 강등폭 제한은 없어요. 최소점수는 기존 기준을 유지해요.</p>'+T.map((t,i)=>'<div class="row"><img src="'+A('rank'+i+'.png')+'" alt=""><span><b>'+t[0]+'</b><small>'+t[1]+'P · '+(i<=3?'정원 없음':'해당 계급 이상 '+t[2]+'%')+'</small></span></div>').join('')+'<p>최고 기록: '+T[u.highestTier||0][0]+' · 과거 흔적은 외형만, 특권 없음.</p><button id="relicToggle">과거 계급 흔적 '+(store.relicEnabled?'숨기기':'달기')+'</button><p>염소 이상은 최소 점수와 누적 순위를 매달 1일에 함께 심사해요. AI 체험은 공식 순위에 포함되지 않아요.</p>');$('relicToggle').onclick=()=>{store.relicEnabled=!store.relicEnabled;save();tiers();if(s)drawActors()}}
@@ -3558,7 +3558,7 @@ function wordHTML(t){return E(TITLES[t].w)}
 function myBest(){try{const a=G.acc,c=a&&a.profile?a.profile.cb:undefined;if(c!==undefined&&c!==null&&Number.isFinite(Number(c)))return Number(c)}catch{}try{const v=localStorage.getItem('qfChBest');return v===null?-1:Number(v)}catch{return -1}}
 function saveBest(b){try{localStorage.setItem('qfChBest',String(b))}catch{}try{const a=G.acc;if(a&&a.profile)a.profile.cb=b}catch{}}
 function isMe(p){if(!p)return false;if(p.id==='me'||p.me===true)return true;try{const n=G.net;if(n&&n.uid&&(p.uid===n.uid||p.id==='u_'+n.uid))return true}catch{}try{const a=G.acc;if(a&&a.profile&&a.profile.uid&&(p.id==='u_'+a.profile.uid||p.uid===a.profile.uid))return true}catch{}return false}
-function bestOf(p){if(isMe(p))return myBest();const c=Number(p&&p.cb);return Number.isFinite(c)?c:-1}
+function bestOf(p){if(isMe(p))return myBest();if(p?.cb==null)return -1;const c=Number(p.cb);return Number.isFinite(c)?c:-1}
 // Public: HTML for the modifier + a space; '' if the player has no challenge record.
 function qfTH(p,extra){const t=tierOf(bestOf(p));if(t<0)return '';return '<span class="qft qft-t'+t+(extra?' '+extra:'')+'" title="도전 칭호 · '+E(TITLES[t].tip)+'">'+wordHTML(t)+'</span> '}
 function titleOnly(best){const t=tierOf(best);return t<0?'':'<span class="qft qft-t'+t+'">'+wordHTML(t)+'</span>'}
@@ -3654,19 +3654,145 @@ root.innerHTML='<div class="ch-top"><button type="button" class="ch-x" id="chQui
  '<div id="chEnd" hidden></div>';
 document.body.append(root);
 
-const C={quitOpen:false,pending:null,run:null,q:null,lives:LIVES,score:0,timer:0,t0:0,busy:false,picked:null,sent:false,ending:false};
+const farmStyle=document.createElement('style');
+farmStyle.textContent=`
+#qfChallenge .ch-farm{position:relative;isolation:isolate;overflow:hidden;height:clamp(100px,18dvh,158px);margin:8px 12px;border:2px solid #aa7c4c;border-radius:12px;background:#584337 center 57%/cover no-repeat;box-shadow:0 3px #241c20}
+#qfChallenge .ch-farm:before{content:'';position:absolute;inset:0;background:linear-gradient(#2c213326,transparent 35%,#241c2b9c);z-index:-1}
+#qfChallenge .ch-farm .ch-person{position:absolute;left:50%;bottom:22px;width:62px;height:76px;transform:translateX(-50%);object-fit:contain;filter:drop-shadow(1px 3px 1px #20160a8c)}
+#qfChallenge .ch-farm .ch-pig{position:absolute;right:9%;bottom:12px;width:56px;height:67px;object-fit:contain;filter:drop-shadow(1px 2px 1px #20160a8c)}
+#qfChallenge .ch-name{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff4d8;background:#2c2025e8;border:1px solid #b68b55;border-radius:4px;padding:2px 6px;font-size:12px;font-weight:800;z-index:2}
+#qfChallenge .ch-farm .ch-claw{display:none;position:absolute;left:50%;top:-19px;width:34px;height:38px;transform:translateX(-50%);z-index:2}
+#qfChallenge .ch-claw:before{content:'';position:absolute;left:15px;top:-35px;width:4px;height:52px;background:#493c40;border-right:1px solid #d5bba0}
+#qfChallenge .ch-claw i{position:absolute;left:6px;top:15px;width:22px;height:10px;background:#ad947b;border:2px solid #4d3c3b}
+#qfChallenge .ch-claw i:before,#qfChallenge .ch-claw i:after{content:'';position:absolute;top:7px;width:9px;height:12px;border-bottom:3px solid #d7bc9d}
+#qfChallenge .ch-claw i:before{left:-4px;border-left:3px solid #d7bc9d;transform:rotate(-18deg)}
+#qfChallenge .ch-claw i:after{right:-4px;border-right:3px solid #d7bc9d;transform:rotate(18deg)}
+#qfChallenge .ch-farm[data-fx=right] .ch-person{animation:qfc-hop .48s ease-out both}
+#qfChallenge .ch-farm[data-fx=wrong] .ch-person{animation:qfc-wobble .42s ease-in-out both}
+#qfChallenge .ch-farm[data-fx=caught] .ch-claw{display:block;animation:qfc-claw 1.08s ease-in-out both}
+#qfChallenge .ch-farm[data-fx=caught] .ch-person{animation:qfc-catch 1.45s ease-in-out both}
+#qfChallenge .ch-award{height:clamp(164px,25dvh,215px);text-align:center}
+#qfChallenge .ch-award .ch-person{bottom:41px;z-index:1}
+#qfChallenge .ch-award .ch-pig{bottom:30px}
+#qfChallenge .ch-award .ch-name{bottom:8px}
+#qfChallenge .ch-podium{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:100px;height:19px;border:2px solid #492d25;border-top:4px solid #c5985e;background:repeating-linear-gradient(90deg,#885431 0 29px,#643d2a 29px 32px);box-shadow:0 3px #312028}
+#qfChallenge .ch-ledger{position:absolute;top:8px;left:50%;transform:translateX(-50%);max-width:95%;width:max-content;background:#f6e8c5;color:#432a21;border:2px solid #9a6b45;border-radius:4px;padding:3px 9px;font-size:12px;font-weight:900;z-index:3;box-shadow:0 2px #4e3229}
+#qfChallenge .ch-ledger del{opacity:.7}
+#qfChallenge .ch-stamp{position:absolute;right:9%;top:38px;z-index:2;border:2px solid #a34a3c;background:#f4dfb6;color:#8d3c31;border-radius:4px;padding:2px 4px;font-size:10px;font-weight:900;transform:rotate(8deg);animation:qfc-seal .25s .6s ease-out both}
+@keyframes qfc-seal{0%{opacity:0;transform:rotate(8deg) scale(1.45)}100%{opacity:1;transform:rotate(8deg) scale(1)}}
+#qfChallenge .ch-award[data-record=upgrade]:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#ffd48766,transparent 62%);z-index:-1}
+#qfChallenge .ch-award[data-record=first] .ch-person,#qfChallenge .ch-award[data-record=upgrade] .ch-person{animation:qfc-step .82s ease-out both}
+#qfChallenge .ch-award[data-record=better] .ch-person{bottom:29px;animation:qfc-hop .48s .15s ease-out both}
+#qfChallenge .ch-award .ch-ledger{animation:qfc-stamp .36s .45s ease-out both}
+#qfChallenge .ch-award .ch-name .qft{display:inline-block;animation:qfc-ink .38s .7s ease-out both}
+@keyframes qfc-hop{0%,100%{transform:translateX(-50%)}45%{transform:translate(-50%,-12px) scale(1.05,.97)}}
+@keyframes qfc-wobble{0%,100%{transform:translateX(-50%)}25%{transform:translateX(-56%) rotate(-9deg)}70%{transform:translateX(-44%) rotate(7deg)}}
+@keyframes qfc-claw{0%,100%{transform:translate(-50%,-65px)}40%,56%{transform:translate(-50%,34px)}}
+@keyframes qfc-catch{0%,42%{transform:translateX(-50%)}72%{transform:translate(-50%,-110px);opacity:1}73%{transform:translate(-50%,9px);opacity:0}100%{transform:translate(-50%,-5px);opacity:.52;filter:brightness(1.32) saturate(.35)}}
+@keyframes qfc-step{0%{transform:translate(-118%,16px)}32%{transform:translate(-92%,5px)}53%{transform:translate(-75%,12px)}76%{transform:translate(-56%,-9px)}100%{transform:translateX(-50%)}}
+@keyframes qfc-stamp{0%{opacity:0;transform:translateX(-50%) scale(1.16)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes qfc-ink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+#qfChallenge.ch-reduced .ch-farm *{animation:none!important}
+#qfChallenge.ch-reduced .ch-farm[data-fx=caught] .ch-person{opacity:.52;filter:brightness(1.32) saturate(.35)}
+@media(prefers-reduced-motion:reduce){#qfChallenge .ch-farm *{animation:none!important}#qfChallenge .ch-farm[data-fx=caught] .ch-person{opacity:.52;filter:brightness(1.32) saturate(.35)}}
+`;
+document.head.append(farmStyle);
+const hostStyle=document.createElement('style');hostStyle.textContent=`#qfChallenge{background:#332735}
+#qfChallenge #chPlay{width:100%;max-width:640px;margin:4px auto 0;padding:0 9px 10px}
+#qfChallenge .ch-host{height:clamp(100px,19dvh,166px);position:relative;display:grid;place-items:end center;isolation:isolate;overflow:hidden;border:2px solid #aa7c4c;border-bottom:5px solid #765039;border-radius:14px 14px 0 0;background:linear-gradient(#3a293d38,#211b2ab3),var(--ch-barn);background-size:cover;background-position:center 22%}
+#qfChallenge .ch-face{position:absolute;bottom:0;left:45%;transform:translateX(-50%);height:97%;width:min(78%,240px);overflow:hidden;pointer-events:none}
+#qfChallenge .ch-face img{position:absolute;left:50%;top:-4%;width:auto;height:210%;max-width:none;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(2px 3px 0 #30222a99)}
+#qfChallenge #chHostLine{position:absolute;bottom:6px;right:5px;max-width:49%;margin:0;padding:4px 7px;border:1px solid #ad7d48;border-radius:6px 6px 6px 2px;background:#fff0c9;color:#432a21;font-size:clamp(11px,3.2vw,14px);line-height:1.28;font-weight:800;pointer-events:none}
+#qfChallenge #chHostLine:empty{display:none}
+#qfChallenge #chFarm{height:clamp(68px,12dvh,98px);margin:0 0 6px;border-radius:0 0 9px 9px;background-position:center 71%;border-top:0}
+#qfChallenge #chFarm .ch-person{width:46px;height:53px;bottom:15px;image-rendering:pixelated}
+#qfChallenge #chFarm .ch-name{bottom:2px;padding:1px 5px}
+#qfChallenge #chFarm .ch-claw{top:-31px}
+#qfChallenge .ch-board{margin:0 0 6px;padding:6px 9px 8px;background:#fff3d4;color:#3d2a1a;border:2px solid #b78a50;box-shadow:0 2px #241c20}
+#qfChallenge .ch-board .ch-meta,#qfChallenge .ch-board .ch-prog{margin:0;padding:0;color:#62482e;gap:4px 8px;flex-wrap:wrap}
+#qfChallenge .ch-board .ch-meta span{color:#53371e;background:#ead5a9}
+#qfChallenge .ch-board .ch-next{color:#62482e}
+#qfChallenge .ch-board .ch-q{margin:0;padding:5px 0;min-height:0;background:none;border:0;border-radius:0;box-shadow:none;font-size:clamp(14px,4.2vw,18px);overflow-wrap:anywhere}
+#qfChallenge .ch-board .ch-bar{margin:3px 26px 0 0;height:6px;background:#d7c299}
+#qfChallenge #chSec{position:absolute;right:9px;bottom:3px;font-size:12px;font-variant-numeric:tabular-nums}
+#qfChallenge .ch-ans{padding:0;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#qfChallenge .ch-ans button{min-width:0;min-height:45px;padding:5px 7px;font-size:clamp(12px,3.5vw,15px);border:2px solid #b78a50;border-radius:11px 8px 12px 8px;background:linear-gradient(#fff7df,#f4e5bf);box-shadow:0 3px #a77a3c55,inset 0 2px #fffdf5;overflow-wrap:anywhere;word-break:normal}
+#qfChallenge .ch-ans button b[hidden]{display:none}
+#qfChallenge .ch-ans.ox button{justify-content:center;min-height:52px;font-size:22px}
+#qfChallenge .ch-ans button.ok{background:linear-gradient(#edf8d7,#cde6a4);border-color:#72974f}
+#qfChallenge .ch-ans button.no{background:linear-gradient(#fbe0d0,#f2a28f);border-color:#8a3423}
+#qfChallenge .ch-say{margin:8px 2px 0;min-height:0}
+@media(max-height:570px){#qfChallenge .ch-host{height:86px}#qfChallenge #chFarm{height:60px}#qfChallenge .ch-ans button{min-height:41px}}
+`;document.head.append(hostStyle);
+const farm=document.createElement('div');farm.id='chFarm';farm.className='ch-farm';farm.dataset.fx='idle';
+const play=$q('chPlay');
+const panel=document.createElement('section');panel.className='question ch-board';
+for(const el of [play.querySelector('.ch-meta'),play.querySelector('.ch-prog'),$q('chPrompt'),play.querySelector('.ch-bar')])panel.append(el);
+play.prepend(farm,panel);
+const seconds=document.createElement('b');seconds.id='chSec';seconds.setAttribute('aria-hidden','true');panel.querySelector('.ch-bar').after(seconds);
+const host=document.createElement('div');host.className='ch-host';host.innerHTML='<div class="ch-face" aria-hidden="true"><img alt=""></div><p id="chHostLine" role="status" aria-atomic="true"></p>';
+host.querySelector('img').src=A('rank8.png');
+play.prepend(host);
+
+function playerLook(){const p=G.acc?.profile||rankAll().get('me');return {name:(p?.name&&p.name!=='나'?p.name:$q('nickname')?.value)||'\ub18d\uc7a5 \uc2e0\uc785',tier:Math.max(0,Math.min(9,p?.l|0))}}
+function fillFarm(el,best,pig){const p=playerLook();
+  el.style.backgroundImage=getComputedStyle($q('stage')).backgroundImage;
+  el.innerHTML='<img class="ch-person" alt=""><span class="ch-name">'+titleOnly(best)+' '+E(p.name)+'</span>'+(pig?'<img class="ch-pig" alt="">':'');
+  el.querySelector('.ch-person').src=A('rank'+p.tier+'.png');
+  if(pig)el.querySelector('.ch-pig').src=A('rank8.png');
+}
+function paintFarm(){fillFarm(farm,myBest(),false);host.style.setProperty('--ch-barn',farm.style.backgroundImage||'none');farm.insertAdjacentHTML('beforeend','<span class="ch-claw" aria-hidden="true"><i></i></span>');farm.dataset.fx='idle'}
+function recordScene(j,best,prevT,bestT){
+  if(j.error||!j.newBest||!Number.isInteger(j.prevBest)||best<=j.prevBest)return null;
+  const kind=j.prevBest<0?'first':bestT>prevT?'upgrade':'better';
+  const el=document.createElement('div');el.className='ch-farm ch-award';el.dataset.record=kind;
+  fillFarm(el,best,kind!=='better');
+  if(kind!=='better')el.insertAdjacentHTML('beforeend','<span class="ch-podium" aria-hidden="true"></span>');
+  const label=kind==='first'?'\uccab \uae30\ub85d':kind==='upgrade'?'\uc0c8 \uce6d\ud638':'\ucd5c\uace0 \uae30\ub85d';
+  const detail=kind==='upgrade'?'<del>'+titleOnly(j.prevBest)+'</del> &rarr; '+titleOnly(best):kind==='better'?j.prevBest+' &rarr; '+best:best+'\ubb38\uc81c';
+  el.insertAdjacentHTML('beforeend','<div class="ch-ledger" role="status">'+label+' \u00b7 '+detail+'</div>');
+  el.insertAdjacentHTML('beforeend','<span class="ch-stamp" aria-hidden="true">\uae30\ub85d</span>');
+  return el;
+}
+
+const C={baseBest:-1,hostLast:0,quitOpen:false,pending:null,run:null,q:null,lives:LIVES,score:0,timer:0,t0:0,busy:false,picked:null,sent:false,ending:false};
+const HOST_LINES={
+ start:['어디까지 가나 보자구.','장부는 펴 놨어. 시작하지.','오늘은 몇 줄이나 쓰려나?'],
+ ten:['열 개나 맞혔군. 아직 장부는 덮지 마.','열 개. 이제부터가 볼 만하겠어.','두 자릿수군. 장부에 적어 두지.'],
+ last:['한 번 더 틀리면 집게야.','목숨 하나. 집게는 준비됐고.','아직 하나 남았어. 집게야, 잠깐.'],
+ best:['잠깐. 장부를 다시 써야겠군.','지난 기록엔 줄 그어. 새로 적자구.','이 숫자, 연필로 써 두길 잘했군.'],
+ late:['아직도 풀고 있어? 다음 장 넘겨.','장부가 모자라겠군. 계속해.','이쯤이면 집게가 심심하겠어.']
+};
+const hostVariants=Object.create(null);
+function hostLine(key){
+ const el=$q('chHostLine');el.dataset.cue=key;
+ if(!key){el.textContent='';return}
+ const lines=HOST_LINES[key];const last=hostVariants[key];
+ const index=last===undefined?Math.floor(Math.random()*lines.length):(last+1+Math.floor(Math.random()*(lines.length-1)))%lines.length;
+ hostVariants[key]=index;el.textContent=lines[index];
+}
+function hostCue(oldScore,oldLives,j,n){
+ if(C.baseBest>=0&&oldScore<=C.baseBest&&j.score>C.baseBest)return 'best';
+ if(oldLives===2&&j.lives===1)return 'last';
+ if(oldScore<10&&j.score>=10)return 'ten';
+ if(!j.done&&j.correct&&n>=18&&n%6===0&&n-C.hostLast>=4)return 'late';
+ return '';
+}
+
 function lives(n){$q('chLives').innerHTML=Array.from({length:LIVES},(_,i)=>i<n?'♥':'<span class="off">♥</span>').join('');$q('chLives').setAttribute('aria-label','남은 목숨 '+n+'개')}
 function nextInfo(score){const t=tierOf(score);if(t>=TITLES.length-1)return '최고 칭호 구간';const need=TITLES[t+1].min-score;return '다음 칭호 '+titleOnly(TITLES[t+1].min)+'까지 '+need+'문제'}
 const DIFF=['','쉬움','보통','조금 어려움','어려움','매우 어려움'];
 function stopTimer(){if(C.timer){clearInterval(C.timer);C.timer=0}}
 function showQ(q){
+  $q('chFarm').dataset.fx='idle';
+  hostLine(q.n===1?'start':'');
   C.q=q;C.picked=null;C.sent=false;$q('chEnd').hidden=true;$q('chPlay').hidden=false;
   $q('chN').textContent=q.n;$q('chScore').textContent=C.score;$q('chCat').textContent=q.category||'상식';$q('chDiff').textContent=DIFF[q.difficulty]||'';
   $q('chNext').innerHTML=nextInfo(C.score);$q('chPrompt').textContent=q.prompt;$q('chSay').textContent='';
-  const box=$q('chAns');box.className='ch-ans'+(q.type==='ox'?' ox':'');box.innerHTML='';
-  q.choices.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.dataset.i=i;b.addEventListener('click',()=>pick(i));box.append(b)});
-  lives(C.lives);C.t0=performance.now();const bar=$q('chBar');bar.style.transform='scaleX(1)';
-  stopTimer();C.timer=setInterval(()=>{const left=Math.max(0,SECS-(performance.now()-C.t0)/1000);bar.style.transform='scaleX('+(left/SECS).toFixed(3)+')';if(left<=0){stopTimer();send(-1)}},100);
+  const box=$q('chAns');box.className='answers ch-ans'+(q.type==='ox'?' ox':'');box.innerHTML='';
+  q.choices.forEach((c,i)=>{const b=document.createElement('button');b.type='button';const key=document.createElement('b');key.textContent=String(i+1);key.setAttribute('aria-hidden','true');const label=document.createElement('span');label.textContent=c;b.append(key,label);if(q.type==='ox')key.hidden=true;b.dataset.i=i;b.addEventListener('click',()=>pick(i));box.append(b)});
+  lives(C.lives);$q('chSec').textContent=SECS;C.t0=performance.now();const bar=$q('chBar');bar.style.transform='scaleX(1)';
+  stopTimer();C.timer=setInterval(()=>{const left=Math.max(0,SECS-(performance.now()-C.t0)/1000);bar.style.transform='scaleX('+(left/SECS).toFixed(3)+')';$q('chSec').textContent=Math.ceil(left);if(left<=0){stopTimer();send(-1)}},100);
   try{box.querySelector('button').focus({preventScroll:true})}catch{}
 }
 function pick(i){if(C.sent||C.busy)return;C.picked=i;[...$q('chAns').children].forEach(b=>b.classList.toggle('pick',+b.dataset.i===i));send(i)}
@@ -3679,11 +3805,16 @@ async function send(i){
   applyResult(q,i,j)}
 function applyResult(q,i,j){
   if(!j||!j.ok){$q('chSay').textContent=errText(j);C.run=null;setTimeout(()=>end({score:C.score,error:true}),1200);return}
-  C.lives=j.lives;C.score=j.score;lives(C.lives);$q('chScore').textContent=C.score;
+  const oldScore=C.score,oldLives=C.lives;
+  C.lives=j.lives;C.score=j.score;
+  const cue=hostCue(oldScore,oldLives,j,q.n);if(cue){hostLine(cue);C.hostLast=q.n}
+ $q('chFarm').dataset.fx=j.correct?'right':j.lives===0?'caught':'wrong';lives(C.lives);$q('chScore').textContent=C.score;
   [...$q('chAns').children].forEach(b=>{const k=+b.dataset.i;if(k===j.answer)b.classList.add('ok');else if(k===i)b.classList.add('no')});
   $q('chSay').innerHTML=(j.correct?'<b class="ok">정답!</b> ':(j.late&&i>=0?'<b class="no">시간 초과</b> ':i<0?'<b class="no">시간 초과</b> ':'<b class="no">오답</b> '))+E(j.explanation||'');
   try{const F=window.QFFx;if(F)(j.correct?F.right:F.wrong)()}catch{}
-  setTimeout(()=>{if(root.hidden)return;if(j.done)end(j);else showQ(j.q)},1700);
+  const run=C.run;
+  const advance=()=>{if(root.hidden||C.run!==run)return;if(j.done)end(j);else showQ(j.q)};
+  setTimeout(()=>{if(root.hidden||C.run!==run)return;if(C.quitOpen)C.pending=advance;else advance()},1700);
 }
 function end(j){
   stopTimer();C.run=null;C.q=null;C.ending=true;
@@ -3691,6 +3822,7 @@ function end(j){
   if(!j.error)saveBest(best);
   const runT=tierOf(j.score|0),bestT=tierOf(best);
   $q('chPlay').hidden=true;const box=$q('chEnd');box.hidden=false;
+  root.scrollTop=0;
   box.innerHTML='<div class="ch-end"><small>'+(j.cleared?'50문제 완주!':j.error?'도전이 중단됐어요':j.quit?'도전을 그만뒀어요':'도전 끝')+'</small><div class="big">'+(j.score|0)+'<small style="font-size:16px"> 문제</small></div>'+
    '<div class="ttl">'+titleOnly(j.score|0)+'</div><p>이번 기록 칭호</p>'+
    (j.newBest?'<span class="newb">최고 기록 갱신</span>':'')+
@@ -3698,12 +3830,14 @@ function end(j){
    (j.newBest&&bestT>prevT?'<p>이제 이름 앞에 <b>'+titleOnly(best)+'</b> 칭호가 붙어요.</p>':'')+
    (bestT<TITLES.length-1?'<p>'+nextInfo(Math.max(best,0))+'</p>':'')+'</div>'+
    '<div class="ch-btns"><button type="button" id="chAgain">다시 도전</button><button type="button" class="sec" id="chTitles">칭호표 보기</button><button type="button" class="sec" id="chHome">농장으로</button></div>';
+  const ceremony=recordScene(j,best,prevT,bestT);
+  if(ceremony)box.prepend(ceremony);
   $q('chAgain').addEventListener('click',()=>start());
   $q('chTitles').addEventListener('click',()=>titleTable());
   $q('chHome').addEventListener('click',close);
   refreshHome();
 }
-function open(){root.hidden=false;document.body.classList.add('qf-challenge-on');try{$q('home').hidden=true}catch{}}
+function open(){root.hidden=false;root.scrollTop=0;root.classList.toggle('ch-reduced',document.body.classList.contains('reduced')||(typeof reduced!=='undefined'&&reduced));paintFarm();document.body.classList.add('qf-challenge-on');try{$q('home').hidden=true}catch{}}
 function close(){stopTimer();C.run=null;C.q=null;root.hidden=true;document.body.classList.remove('qf-challenge-on');try{$q('home').hidden=false}catch{}refreshHome()}
 // interstitial before every 4th and 7th run of the day (used = 3, 6). Same native ad as online matches.
 let chAdCb=null;
@@ -3713,10 +3847,39 @@ function needAd(used,every){let free=false;try{free=!!(typeof store!=='undefined
 function adThen(next){const n=window.QFNative;let done=false;const go=()=>{if(done)return;done=true;next()};chAdCb=go;
   try{n.showInterstitial()}catch{chAdCb=null;go();return}setTimeout(()=>{if(chAdCb===go){chAdCb=null;go()}},45000)}
 window.QFChallenge_needAd=needAd;
+let rewardBusy=false,rewardReply=null,rewardPendingUntil=0;
+function nativeReward(){try{return window.QFNative?.challengeRewardAvailable?.()===true}catch{return false}}
+window.QFChallengeReward=(token,result)=>{if(rewardReply?.token===token)rewardReply.finish(result)};
+function watchReward(token){return new Promise(resolve=>{
+ const timer=setTimeout(()=>finish('timeout'),120000);
+ function finish(result){clearTimeout(timer);rewardReply=null;resolve(result)}
+ rewardReply={token,finish};try{window.QFNative.showChallengeReward(token)}catch{finish('unavailable')}
+})}
+async function earnBonus(button,initial){
+ if(rewardBusy)return;rewardBusy=true;button.disabled=true;
+ try{
+  const current=await call('status');if(!current?.ok){toastMsg(errText(current));return}
+  if(current.left>0){await intro();return}
+  if(Date.now()<rewardPendingUntil){toastMsg('광고 보상을 확인 중이에요. 잠시 뒤 다시 확인해 주세요.');return}
+  const t=await call('reward-ticket');if(!t?.ok){toastMsg('지금은 추가 도전을 받을 수 없어요.');return}
+  if(!t.credited){
+   const result=await watchReward(t.token);
+   if(result!=='earned'){toastMsg(result==='closed'?'광고 보상이 완료되지 않았어요.':'광고를 열지 못했어요. 잠시 뒤 다시 시도해 주세요.');return}
+  }
+  rewardPendingUntil=Date.now()+60000;
+  for(let i=0;i<8;i++){
+   const st=await call('status');
+   if(st?.ok&&st.bonus>initial.bonus){rewardPendingUntil=0;toastMsg('도전 횟수 1회가 추가됐어요.');if(button.isConnected&&$q('modal').open)await intro();return}
+   await new Promise(resolve=>setTimeout(resolve,1500));
+  }
+  toastMsg('광고 보상 확인이 늦어지고 있어요. 도전 메뉴를 다시 열어 남은 횟수를 확인해 주세요.');
+ }finally{rewardBusy=false;button.disabled=false}
+}
 async function start(){
-  if(C.busy)return;
+  if(C.busy||rewardBusy)return;
   const st=await call('status');
-  if(st&&st.ok&&st.left>0&&needAd(st.used|0,st.adEvery)){C.busy=true;try{if($q('modal').open)$q('modal').close()}catch{}toastMsg('광고 후 도전이 시작돼요.');adThen(()=>{C.busy=false;realStart()});return}
+  if(st?.ok&&st.left===0){if(st.rewardEnabled&&nativeReward()&&st.bonus<st.bonusMax)return intro();toastMsg(errText({error:'daily-limit',daily:st.daily}));return}
+  if(st&&st.ok&&st.left>0&&st.used<(st.daily||7)&&needAd(st.used|0,st.adEvery)){C.busy=true;try{if($q('modal').open)$q('modal').close()}catch{}toastMsg('광고 후 도전이 시작돼요.');adThen(()=>{C.busy=false;realStart()});return}
   return realStart();
 }
 async function realStart(){
@@ -3725,7 +3888,7 @@ async function realStart(){
     const j=await call('start');
     if(!j||!j.ok){if(!root.hidden&&$q('chAgain')){toastMsg(errText(j))}else{try{modal('도전 모드','<p>'+E(errText(j))+'</p>')}catch{toastMsg(errText(j))}}return}
     try{if($q('modal').open)$q('modal').close()}catch{}
-    C.run=j.id;C.lives=j.lives;C.score=0;C.ending=false;open();showQ(j.q);
+    C.run=j.id;C.lives=j.lives;C.score=0;C.baseBest=Number.isInteger(j.best)?j.best:myBest();C.hostLast=1;C.ending=false;open();showQ(j.q);
   }finally{C.busy=false}
 }
 function quitAsk(){
@@ -3734,7 +3897,7 @@ function quitAsk(){
   try{modal('도전을 그만둘까요?','<p>지금까지 맞힌 <b>'+C.score+'문제</b>로 기록하고 끝내요. 오늘 도전 1회를 쓴 것으로 처리돼요.</p><button type="button" id="chQuitYes" class="primary">그만두기</button><button type="button" id="chQuitNo" class="secondary">계속하기</button>');
     const pausedAt=performance.now();let decided=false;
     $q('chQuitYes').addEventListener('click',async()=>{decided=true;C.quitOpen=false;C.pending=null;const id=C.run;C.run=null;C.q=null;$q('modal').close();const j=await call('quit',{id});if(j&&j.ok)end({...j,score:j.score|0});else close()});
-    const resume=()=>{if(decided)return;decided=true;C.quitOpen=false;try{if($q('modal').open)$q('modal').close()}catch{}if(C.pending){const f=C.pending;C.pending=null;f();return}if(C.run&&C.q&&!C.sent&&!C.timer){C.t0+=performance.now()-pausedAt;C.timer=setInterval(()=>{const left=Math.max(0,SECS-(performance.now()-C.t0)/1000);$q('chBar').style.transform='scaleX('+(left/SECS).toFixed(3)+')';if(left<=0){stopTimer();send(-1)}},100)}};
+    const resume=()=>{if(decided)return;decided=true;C.quitOpen=false;try{if($q('modal').open)$q('modal').close()}catch{}if(C.pending){const f=C.pending;C.pending=null;f();return}if(C.run&&C.q&&!C.sent&&!C.timer){C.t0+=performance.now()-pausedAt;C.timer=setInterval(()=>{const left=Math.max(0,SECS-(performance.now()-C.t0)/1000);$q('chBar').style.transform='scaleX('+(left/SECS).toFixed(3)+')';$q('chSec').textContent=Math.ceil(left);if(left<=0){stopTimer();send(-1)}},100)}};
     $q('chQuitNo').addEventListener('click',resume);$q('modal').addEventListener('close',resume,{once:true});
   }catch{close()}
 }
@@ -3750,13 +3913,15 @@ async function intro(){
   try{modal('도전 모드','<div class="ch-intro"><p>불러오는 중…</p></div>')}catch{}
   const j=await call('status');const b=j&&j.ok?j.best:myBest();if(j&&j.ok)saveBest(b);
   const left=j&&j.ok?j.left:null;
+  const offer=j?.ok&&j.rewardEnabled&&nativeReward()&&left===0&&j.bonus<j.bonusMax;
   const html='<div class="ch-intro"><p><b>혼자 하는 기록 도전</b>이에요. 목숨 '+LIVES+'개, 문제당 '+SECS+'초, 최대 '+MAXQ+'문제. 뒤로 갈수록 어려워져요.</p>'+
-   '<p>문제 1~5 쉬움 · 6~15 보통 · 16~25 어려움 · 26~50 매우 어려움. 계산 문제는 나오지 않아요.</p>'+
+   '<p>1~5 쉬움 · 6~15 보통 · 16~25 보통~어려움 · 26~35 어려움~최상 · 36~50 최상. 뒤로 갈수록 여러 분야의 고난도 문제가 나와요.</p>'+
    '<p>맞힌 수로 <b>칭호</b>를 받아요. 계급 점수는 쌓이지 않아요. 하루 '+((j&&j.daily)||7)+'회(한국시간 0시 초기화), '+((j&&j.adEvery)||3)+'판마다 시작 전에 광고가 한 번 나와요. 후원하신 분은 광고 없이 도전해요.</p>'+
    '<div class="ch-mine">'+(b<0?'아직 기록 없음':'최고 기록 <b>'+b+'</b>문제 · '+titleOnly(b))+'</div>'+
    (j&&j.ok?'<p>오늘 남은 도전 <b>'+left+'</b>회</p>':'<p>'+E(errText(j))+'</p>')+
+   (offer?'<button type="button" id="chBonus" class="primary">광고 보고 도전 +1회 ('+(j.bonusMax-j.bonus)+'회 남음)</button>':'')+
    '<button type="button" id="chStart" class="primary"'+(j&&j.ok&&left>0?'':' disabled')+'>도전 시작</button><button type="button" id="chTable" class="secondary">칭호표 보기</button></div>';
-  try{if(!$q('modal').open)return;modal('도전 모드',html);$q('chStart').addEventListener('click',start);$q('chTable').addEventListener('click',titleTable)}catch{}
+  try{if(!$q('modal').open)return;modal('도전 모드',html);$q('chStart').addEventListener('click',start);$q('chBonus')?.addEventListener('click',e=>earnBonus(e.currentTarget,j));$q('chTable').addEventListener('click',titleTable)}catch{}
 }
 window.QFChallenge={intro,start,close,titleTable,state:C};
 
@@ -3789,7 +3954,7 @@ const RULES_HTML=()=>'<h3>한 판 진행</h3><p>최대 13명 서바이벌 · 일
  '<h3>난입</h3><p>현재 문제가 끝난 뒤 다음 문제부터 참가해요. 보상표 고정 후 참가자는 응답 기회 3회·직접 응답 2회 이상이면 15 / 8 / 4 + 완주 2를 받아요.</p>'+
  '<h3>계급</h3><p>맨몸~오리는 누적 점수로 올라가요. 염소 이상은 매달 1일 0시(한국시간), 지난달 공식 8판 이상 한 계정의 누적 순위로 다시 정해져요.</p>'+
  '<h3>행동 머리 탈 (외형만)</h3><p>답을 따라 바꾸면 양 탈, 한 문제에서 3번 이상 바꾸면 병아리 탈, 끝까지 안 바꾸면 소 탈을 다음 라운드 동안 써요. 점수에는 영향이 없어요.</p>'+
- '<h3>도전 모드 · 칭호</h3><p>혼자 목숨 2개로 최대 50문제에 도전해요. 최고 기록에 따라 이름 앞에 칭호가 붙어요. 계급 점수는 쌓이지 않아요. 하루 7회, 3판마다 시작 전에 광고 1번(후원 시 없음).</p>';
+ '<h3>도전 모드 · 칭호</h3><p>혼자 목숨 2개로 최대 50문제에 도전해요. 최고 기록에 따라 이름 앞에 칭호가 붙어요. 계급 점수는 쌓이지 않아요. 기본 하루 7회. 4·7번째 시작 전 광고(후원 시 없음). 지원되는 Android 앱에서는 기본 횟수 소진 후 보상형 광고 1편당 1회, 하루 최대 2회 추가.</p>';
 function newRules(){try{modal('농장의 법 · 게임 규칙','<div class="qf-rules">'+RULES_HTML()+'</div>')}catch{}}
 window.QFRules=newRules;
 const baseMenu=window.menu;
@@ -3882,7 +4047,7 @@ try{$q('homeMenu').onclick=menu2;$q('gameMenu').onclick=menu2}catch{}
 // home: 도전하기 버튼 아래 명예의 전당
 (function(){const c=$q('challengeBtn');if(!c||$q('hofHome'))return;const b=document.createElement('button');b.type='button';b.id='hofHome';b.className='secondary home-hof';b.innerHTML='🏅 명예의 전당 <small>도전 모드 TOP 50</small>';b.addEventListener('click',hallOfFame);c.after(b)})();
 // 도전 시작 화면·결과 화면에도 명예의 전당 버튼
-try{new MutationObserver(()=>{const add=(anchorId,id)=>{const a=$q(anchorId);if(!a||$q(id))return;const b=document.createElement('button');b.type='button';b.id=id;b.className=a.className||'secondary';b.textContent='🏅 명예의 전당';b.addEventListener('click',hallOfFame);a.after(b)};add('chTable','hofFromIntro');add('chTitles','hofFromEnd')}).observe(document.body,{childList:true,subtree:true})}catch{}
+try{new MutationObserver(()=>{const add=(anchorId,id)=>{const a=$q(anchorId);if(!a||$q(id))return;const b=document.createElement('button');b.type='button';b.id=id;b.className=a.className||'secondary';b.textContent='명예의 전당';b.addEventListener('click',hallOfFame);a.after(b)};add('chTable','hofFromIntro');add('chTitles','hofFromEnd')}).observe(document.body,{childList:true,subtree:true})}catch{}
 })();
 </script>
 </body></html>
