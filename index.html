@@ -3910,8 +3910,8 @@ function bonusHTML(st){
  const max=Number.isInteger(st.bonusMax)?st.bonusMax:2;
  const n=Number.isInteger(st.bonus)?Math.max(0,Math.min(max,st.bonus)):null;
  const text=n===null?'오늘 추가 도전: 확인 불가':'오늘 추가 도전 획득 '+n+'/'+max+'회';
- const why=n===null?'서버에서 추가 도전 상태를 확인할 수 없어요.':n>=max?'오늘 받을 수 있는 추가 도전을 모두 받았어요.':st.left>0?'받은 추가 도전을 먼저 플레이해 주세요.':!window.QFNative?'광고 보상은 Android 앱에서만 받을 수 있어요.':!nativeReward()||st.rewardEnabled!==true?'이 버전에서는 보상형 광고가 아직 연결되지 않았어요.':'';
- return '<div class="notice"><b>'+text+'</b>'+(why?'<p>'+why+'</p>':'<button type="button" class="primary" data-ch-bonus>광고 보고 도전 +1회 ('+(n+1)+'/'+max+')</button>')+'</div>';
+ const why=n===null?'서버에서 추가 도전 상태를 확인할 수 없어요.':n>=max?'오늘 받을 수 있는 추가 도전을 모두 받았어요.':st.left>0?'받은 추가 도전을 먼저 플레이해 주세요.':st.rewardTest===true?'':!window.QFNative?'광고 보상은 Android 앱에서만 받을 수 있어요.':!nativeReward()||st.rewardEnabled!==true?'이 버전에서는 보상형 광고가 아직 연결되지 않았어요.':'';
+ return '<div class="notice"><b>'+text+'</b>'+(why?'<p>'+why+'</p>':'<button type="button" class="primary" data-ch-bonus>'+(st.rewardTest===true?'테스트 보상 받기 +1회':'광고 보고 도전 +1회')+' ('+(n+1)+'/'+max+')</button>')+'</div>';
 }
 function renderBonus(el,st,inResult=false){
  el.innerHTML=bonusHTML(st);
@@ -3922,6 +3922,14 @@ async function earnBonus(button,initial,refresh=intro){
  try{
   const current=await call('status');if(!current?.ok){toastMsg(errText(current));return}
   if(current.left>0){await refresh(current);return}
+  if(current.rewardTest===true){
+   const t=await call('reward-test',{slot:initial.bonus+1});
+   const st=await call('status');
+   toastMsg(t?.ok?'테스트 도전 1회가 추가됐어요.':'추가 도전 상태를 다시 확인해 주세요.');
+   if(st?.ok&&button.isConnected)await refresh(st);
+   return;
+  }
+
   if(Date.now()<rewardPendingUntil){toastMsg('광고 보상을 확인 중이에요. 잠시 뒤 다시 확인해 주세요.');return}
   const t=await call('reward-ticket');if(!t?.ok){toastMsg('지금은 추가 도전을 받을 수 없어요.');return}
   if(!t.credited){
@@ -4286,5 +4294,29 @@ try{new MutationObserver(()=>{const add=(anchorId,id)=>{const a=$q(anchorId);if(
 #modalBody .hof-nm .qft{display:inline-block;white-space:nowrap}
 #modalBody .hof-sc{font-size:clamp(11px,3vw,14px);white-space:nowrap}
 @media(max-width:350px){#modalBody .hof-row{grid-template-columns:26px 26px minmax(0,1fr) max-content;gap:4px}#modalBody .hof-avatar{width:26px;height:32px}}
+</style>
+<style id="qf-ui-4334">
+:root{--q34-ink:#342b21;--q34-muted:#544636;--q34-paper:#fff2d6;--q34-wood:#b98758;--q34-rim:#946a46}
+#home,#modal,#welcomeIntro,#game,#qfChallenge{font-family:system-ui,-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif}
+#modal>header,#qfChallenge .ch-top{background:#e8c99a;border-color:#a9794f;color:var(--q34-ink);box-shadow:inset 0 2px #f7e3bf,0 2px #9a714c55}
+#modal #modalTitle,#qfChallenge .ch-top b{color:var(--q34-ink);text-shadow:none}
+#modal #close,#qfChallenge .ch-top button,#home #homeMenu,#game #gameMenu,#welcomeIntro .intro-close{background:#f5e1bb;color:var(--q34-ink);border-color:#a77950;box-shadow:0 2px #a779504d;text-shadow:none}
+#modal #modalBody button.primary:not(:disabled),#modal #modalBody .ch-intro button.primary:not(:disabled),#home #survival,#welcomeIntro #introBrowse,#qfChallenge .ch-btns button:not(.sec):not(:disabled),#qfChallenge .ch-bonus-end button:not(:disabled){background-color:#e8c99a;background-image:linear-gradient(#fff0ccaa,#f0d4a9b8),var(--f32-wood);background-size:auto,auto 100%;color:var(--q34-ink);border-color:var(--q34-rim);box-shadow:inset 0 1px #fff3d4,0 2px #a7795066;text-shadow:none}
+#home #survival small{color:var(--q34-muted)}
+#modal #modalBody .ch-intro button.secondary:not(:disabled),#modal #modalBody .f32-actions #hofFromIntro:not(:disabled),#qfChallenge .ch-btns button.sec{background-color:#f5e2bd;background-image:linear-gradient(#fff2d8d9,#f4e0bbd4),var(--f32-straw);background-size:auto,180px auto;color:var(--q34-ink);text-shadow:none}
+#modal #modalBody .ch-mine.q30-ledger{color:var(--q34-ink);background:#fff1d2;border-color:#a9794f}
+#modal #modalBody .q30-ledger::before{content:none}
+#modal #modalBody .q30-ledger small,#modal #modalBody .q30-ledger p,#modal #modalBody .q30-identity{color:var(--q34-ink);text-shadow:none}
+#home :is(.entry-ribbon,.hero-plaque,.farm-seal){background:#f0d7ad;color:var(--q34-ink);text-shadow:none}
+#welcomeIntro #introBrowse,#welcomeIntro #introQuick{background:#f1d7a8;color:#342b21;text-shadow:none;border-color:#946a46}
+#welcomeIntro #introBrowse::before,#welcomeIntro #introQuick::before{content:none!important}
+#welcomeIntro #welcomeCast{width:min(96%,510px);height:clamp(93px,17dvh,155px);gap:clamp(1px,1vw,8px);align-items:end;overflow:visible}
+#welcomeIntro #welcomeCast .home-resident,#home #homeCast .home-resident{background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;min-height:0;padding:0!important;border-radius:0;filter:drop-shadow(0 3px 1px #493b2866)}
+#welcomeIntro #welcomeCast .home-resident::before,#welcomeIntro #welcomeCast .home-resident::after,#home #homeCast .home-resident::before,#home #homeCast .home-resident::after{content:none!important}
+#welcomeIntro #welcomeCast .home-resident{flex:1 1 0;min-width:0;height:100%}
+#welcomeIntro #welcomeCast .home-resident img{width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom}
+#welcomeIntro #welcomeCast .home-resident:nth-child(odd){transform:translateY(-3px)}
+@media(prefers-reduced-motion:reduce){#welcomeIntro #welcomeCast img{animation:none}}
+#modal #modalBody [data-ch-bonus],#qfChallenge [data-ch-bonus]{color:#342b21!important;background:#f3dbb1!important;text-shadow:none!important;border-color:#946a46!important}
 </style>
 </body></html>
