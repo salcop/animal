@@ -286,7 +286,7 @@ document.addEventListener('selectionchange',()=>{const a=document.activeElement;
 </style>
 </head><body>
 <main id="home" class="home farm-home">
-<header class="home-top"><span class="farm-seal">농장 입장 안내소 <small>LOCAL PLAY · V21</small></span><div class="home-top-actions"><button id="introReplay" class="intro-replay" aria-label="인트로 다시 보기">인트로</button><button id="homeMenu" class="menu" aria-label="옵션 메뉴"><i></i></button></div></header>
+<header class="home-top"><span class="farm-seal">농장 입장 안내소</span><div class="home-top-actions"><button id="introReplay" class="intro-replay" aria-label="인트로 다시 보기">인트로</button><button id="homeMenu" class="menu" aria-label="옵션 메뉴"><i></i></button></div></header>
 <section class="farm-hero" aria-label="동물 퀴즈 농장 입구">
 <div class="farm-sign"><div class="farm-logo" aria-label="동물 퀴즈 농장"><span>동물</span><span class="quiz-sticker">퀴즈</span><span>농장</span></div><p>물론, 더 평등해질 수도 있답니다.</p></div>
 <div class="home-cast" id="homeCast" aria-label="동물 탈을 쓴 농장 주민들"></div><div class="home-bubble" id="homeBubble" role="status">퀴즈 한 판<br>어때요?</div><span class="hero-plaque">오늘도, 조금 더 평등해지는 하루.</span>
@@ -704,9 +704,7 @@ function rules(){modal('V32 · 농장의 법','<h3>생존 완주 보너스 (V30)
 function menu(){modal('농장 옵션','<div class="grid"><button id="soundToggle">소리 '+(soundOn?'켜짐':'꺼짐')+'</button><button id="motionToggle">동작 '+(reduced?'줄임':'켜짐')+'</button><button id="rules">게임 규칙</button><button id="tiers">계급표</button><button id="rankings">누적 순위</button><button id="history">직전 정답</button><button id="joinDemo">AI 난입 체험</button>'+(s?'<button id="leave" class="danger">판 나가기 · 미완료 보상 없음</button>':'<button id="reset" class="danger">체험 기록 초기화</button>')+'</div><p>로컬 게임은 메뉴를 연 동안 일시정지합니다.</p>');$('soundToggle').onclick=()=>{soundOn=!soundOn;beep();$('soundToggle').textContent='소리 '+(soundOn?'켜짐':'꺼짐')};$('motionToggle').onclick=()=>{reduced=!reduced;document.body.classList.toggle('reduced',reduced);$('motionToggle').textContent='동작 '+(reduced?'줄임':'켜짐')};$('joinDemo').onclick=()=>{if(!s||s.practice||s.round>=10||!["question","intro","result"].includes(s.phase)){toast('서바이벌 진행 중에 체험할 수 있어요.');return}const bot=s.players.filter(p=>p.id!=="me"&&p.connected).at(-1);if(s.players.filter(p=>p.connected).length>=13&&bot)R.leave(s,bot.id);const id='guest'+s.players.length;if(R.queueJoin(s,{id,name:'새친구',l:0})){drawActors();$('modal').close();toast('AI 새친구 대기 중 · 다음 문제부터 합류해요.')}else toast('이번 판에는 더 합류할 수 없어요.')};$('rules').onclick=rules;$('tiers').onclick=tiers;$('rankings').onclick=()=>league();$('history').onclick=()=>{const r=s?.history.at(-1);modal('직전 정답',r?'<h3>'+esc(r.prompt)+'</h3><p>'+esc(r.answers.join(' / ')||'이벤트 무효')+'</p>':'<p>아직 공개된 정답이 없어요.</p>')};if(s)$('leave').onclick=()=>{modal('이번 판을 나갈까요?','<p>미완료 판은 순위·완주점수를 지급하지 않습니다.</p><button id="confirmLeave" class="primary">보상 없이 나가기</button>');$('confirmLeave').onclick=home};else $('reset').onclick=()=>{modal('체험 기록 초기화','<p>이 기기의 체험 기록을 지웁니다.</p><button id="confirmReset" class="primary">초기화</button>');$('confirmReset').onclick=()=>{try{for(const k of ['qf11','qf10','qf9'])localStorage.removeItem(k)}catch{}location.reload()}}}
 const OriginalFarmMenu=menu;menu=function(){OriginalFarmMenu();const b=document.createElement('button');b.textContent='다음 체험 인원 · '+(store.demoCount||13)+'명';b.onclick=()=>{modal('AI 체험 인원','<p>공식 인원이 아닌 보상표 테스트용입니다. 다음 경기부터 적용돼요.</p>'+[5,6,10,11,13].map(n=>'<button data-demo-count="'+n+'">'+n+'명 체험</button>').join(''));document.querySelectorAll('[data-demo-count]').forEach(x=>x.onclick=()=>{store.demoCount=Number(x.dataset.demoCount);save();$('modal').close();toast('다음 체험부터 '+store.demoCount+'명으로 시작해요.')})};$('modalBody').append(b)};
 $('survival').onclick=()=>startGame(false);$('practice').onclick=()=>startGame(false);$('homeMenu').onclick=menu;$('gameMenu').onclick=menu;$('tierBtn').onclick=tiers;$('board').onclick=board;$('leagueBtn').onclick=()=>league();$('rulesBtn').onclick=rules;window.addEventListener('resize',()=>{if(s)drawActors()});document.addEventListener('visibilitychange',()=>{if(document.hidden){pause('background');audio?.suspend()}else if(pauseReason==='background')resume()});
-{const b=document.createElement('button');b.type='button';b.id='scienceReview';b.className='secondary';b.textContent='과학·우주 222문제 검수 연습';b.onclick=()=>startGame(true,true);const ladder=$('homeLadder');(ladder?.parentElement||$('home')).append(b)}
-{const b=document.createElement('button');b.type='button';b.id='cultureReview';b.className='secondary';b.textContent='문화·스포츠 313문제 검수 연습';b.onclick=()=>startGame(true,'culture');const science=$('scienceReview');(science?.parentElement||$('home')).append(b)}
-window.QF11={get state(){return s},get store(){return store},get bank(){return BANK},get paused(){return !!paused},startGame,home,choose,resolve,next,activate,finishFlow,resolveFinal,startLuck,finishMatch,draw,rankAll,stopClock(){clearInterval(timer);jobs=[]},advance(ms){start-=ms;end-=ms;for(const j of jobs)j.at-=ms;tick()},tick};
+/* V43.23: 검수 연습 버튼 제거(개발용) */ window.QF11={get state(){return s},get store(){return store},get bank(){return BANK},get paused(){return !!paused},startGame,home,choose,resolve,next,activate,finishFlow,resolveFinal,startLuck,finishMatch,draw,rankAll,stopClock(){clearInterval(timer);jobs=[]},advance(ms){start-=ms;end-=ms;for(const j of jobs)j.at-=ms;tick()},tick};
 profile();if(migrated){save();toast('이전 누적점수를 이관했습니다. 문제 순환은 새로 시작해요.')}if(!storageOK)toast('저장 기능이 제한되어 기록이 유지되지 않을 수 있어요.');
 
 HomeScreen.init();
@@ -1084,17 +1082,17 @@ $('modal').addEventListener('cancel',()=>{if(Net.quick&&($('netLobby')||$('quick
 /* ---------------- startup ---------------- */
 store.adCount=store.adCount|0;
 try{const n=N();if(n&&n.billingRefresh)n.billingRefresh()}catch{}
-if(okBase(serverBase())&&(store.accountChoice||store.account?.linked))syncAccount().then(()=>{if(Acc.profile?.linked){renderIntroAccounts();if(intro.open)HomeScreen.closeIntro()}});
+if(okBase(serverBase())&&(store.accountChoice||store.account?.linked))syncAccount().then(()=>{renderIntroAccounts()});
 const intro=$('welcomeIntro'), introAccounts=$('introAccounts');
 const introLinked=()=>!!(Acc.profile?.linked||store.account?.linked);
-function renderIntroAccounts(){introAccounts.hidden=introLinked();$('introGoogle').disabled=typeof N()?.googleSignIn!=='function';$('introWebNote').hidden=!$('introGoogle').disabled;}
+function renderIntroAccounts(){introAccounts.hidden=introLinked()||!!store.accountChoice;$('introGoogle').disabled=typeof N()?.googleSignIn!=='function';$('introWebNote').hidden=!$('introGoogle').disabled;}
 $('introReplay').addEventListener('click',renderIntroAccounts);
 $('introGuest').onclick=()=>{if(Auth.pending||Auth.busy)return;HomeScreen.closeIntro();guestStart()};
 $('introGoogle').onclick=googleStart;
 for(const id of ['introBrowse','introQuick','introClose'])$(id).addEventListener('click',e=>{if(Auth.pending||Auth.busy){e.preventDefault();e.stopImmediatePropagation()}},true);
 intro.addEventListener('cancel',e=>{if(Auth.pending||Auth.busy)e.preventDefault()});
 renderIntroAccounts();
-if(!store.introSeen&&!introLinked())HomeScreen.openIntro();
+HomeScreen.openIntro(); /* V43.23: 앱·웹 시작마다 인트로 표시. 계정 선택 칸은 처음 한 번만 */
 
 })();
 
@@ -3819,4 +3817,72 @@ try{const rb=$q('rulesBtn');if(rb)rb.onclick=newRules}catch{}
 })();
 </script>
 
+<script id="v4323-js">
+/* V43.23: 명예의 전당(도전 모드 TOP 50) · 메뉴 정리(계정 설정 맨 위, 앱 업데이트) */
+(function(){
+'use strict';
+const $q=id=>document.getElementById(id);
+const STORE_URL='https://play.google.com/store/apps/details?id=com.quizfarm.game';
+const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function base(){let v='';try{v=localStorage.getItem('qfServer')||''}catch{}return String(v||window.QF_SERVER||'').trim().replace(/^['"]+|['"]+$/g,'').replace(/\/+$/,'')}
+function okBase(b){return /^https:\/\/[^\s'"]+$/.test(b)||/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(b)}
+function myUid(){try{return (window.QFOnline&&QFOnline.account&&QFOnline.account.profile&&QFOnline.account.profile.uid)||''}catch{return ''}}
+function openLink(u){try{const n=window.QFNative;if(n&&typeof n.openUrl==='function'){n.openUrl(u);return}}catch{}try{window.open(u,'_blank','noopener')}catch{}}
+const MEDAL=['🥇','🥈','🥉'];
+const css=document.createElement('style');css.id='v4323-css';css.textContent=`
+.hof{display:grid;gap:5px;margin:6px 0}
+.hof-row{display:grid;grid-template-columns:38px minmax(0,1fr) max-content;align-items:center;gap:6px;padding:6px 8px;border:1px solid #d5b57a;border-radius:10px;background:#fff8e6;color:#3a2716}
+.hof-row.top1{background:linear-gradient(#fff0b8,#f7dc82);border-color:#b8860b}
+.hof-row.top2{background:linear-gradient(#f6f6f6,#dedede);border-color:#9a9a9a}
+.hof-row.top3{background:linear-gradient(#ffe6cf,#efc29a);border-color:#a0612d}
+.hof-row.me{outline:3px solid #5d8a3d;outline-offset:-1px}
+.hof-no{font-weight:900;text-align:center;font-size:15px}
+.hof-no .md{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:14px;font-weight:900;color:#3a2716;box-shadow:inset 0 -3px 0 #0003,0 0 0 2px #fff8}.hof-no .m1{background:radial-gradient(circle at 35% 30%,#fff6c2,#f2c230 55%,#b8860b)}.hof-no .m2{background:radial-gradient(circle at 35% 30%,#ffffff,#cfd3d8 55%,#8e959c)}.hof-no .m3{background:radial-gradient(circle at 35% 30%,#ffe2c4,#d98c4f 55%,#8f5225)}
+.hof-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.hof-sc{font-weight:900;font-variant-numeric:tabular-nums}
+.hof-mine{margin-top:8px;padding:8px;border-radius:10px;background:#eef6e6;border:1px solid #8fb46f;color:#2f4a1d;font-weight:700}
+.home-hof{margin-top:6px!important;width:100%}
+`;document.head.append(css);
+async function hallOfFame(){
+  const b=base();
+  try{modal('명예의 전당','<p>불러오는 중…</p>')}catch{return}
+  if(!okBase(b)){try{modal('명예의 전당','<p>서버에 연결할 수 없어요.</p>')}catch{}return}
+  let j=null;
+  try{const uid=myUid();const r=await fetch(b+'/challenge-rank'+(uid?'?uid='+encodeURIComponent(uid):''),{signal:AbortSignal.timeout(12000)});j=await r.json()}catch{j=null}
+  if(!$q('modal').open)return;
+  if(!j||!Array.isArray(j.top)){try{modal('명예의 전당','<p>순위를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p><button type="button" id="hofRetry" class="secondary">다시 시도</button>');$q('hofRetry').addEventListener('click',hallOfFame)}catch{}return}
+  const T=window.QFTitle;
+  const rows=j.top.slice(0,50).map((x,i)=>{const r=x.rank||i+1,t=T?T.titleOnly(x.best):'';
+    return '<div class="hof-row'+(r<=3?' top'+r:'')+(x.me?' me':'')+'"><span class="hof-no">'+(r<=3?'<span class="md m'+r+'" aria-label="'+r+'위 메달">'+r+'</span>':r)+'</span><span class="hof-nm">'+(t?t+' ':'')+E(x.name)+'</span><span class="hof-sc">'+(x.best|0)+'문제</span></div>'}).join('');
+  const m=j.mine;
+  const mine=m&&m.best>=0?('<div class="hof-mine">내 기록 '+(m.best|0)+'문제 · '+(m.rank?m.rank+'위':'순위 밖')+(m.rank>50?' (TOP 50 밖)':'')+'</div>'):'<div class="hof-mine">아직 도전 기록이 없어요. 혼자 도전하기로 첫 기록을 남겨 보세요.</div>';
+  try{modal('명예의 전당','<p>도전 모드 <b>역대 최고 기록</b> TOP 50. 같은 기록이면 먼저 달성한 사람이 위예요.</p>'+(rows?'<div class="hof">'+rows+'</div>':'<p>아직 기록이 없어요.</p>')+mine)}catch{}
+}
+window.QFHallOfFame=hallOfFame;
+function updateModal(){
+  const native=!!window.QFNative;
+  try{modal('앱 업데이트','<p>'+(native?'Play 스토어에서 최신 버전으로 업데이트할 수 있어요.':'Android 앱은 Play 스토어에서 받을 수 있어요.')+'</p><button type="button" id="qfStoreGo" class="primary">Play 스토어 열기</button><p class="notice">업데이트 버튼이 보이지 않으면 Play 스토어 앱을 완전히 닫았다 다시 열어 주세요. 테스트 버전은 테스터로 등록된 Google 계정에서만 보여요.</p>');$q('qfStoreGo').addEventListener('click',()=>openLink(STORE_URL))}catch{openLink(STORE_URL)}
+}
+window.QFOpenStore=()=>openLink(STORE_URL);
+// menu: 계정 설정을 맨 위로, 명예의 전당·앱 업데이트 추가
+const prevMenu=window.menu;
+function menu2(){
+  prevMenu();
+  const body=$q('modalBody');if(!body)return;
+  const btns=[...body.querySelectorAll('button')];
+  const acc=btns.find(b=>b.textContent.trim()==='계정');
+  const first=body.querySelector('.grid')?.firstElementChild||btns[0];
+  if(acc){acc.textContent='👤 계정 설정';acc.classList.add('qf-acc');if(first&&first!==acc)first.parentElement.insertBefore(acc,first)}
+  const after=$q('chTitleMenu')||acc;
+  if(!$q('hofMenu')){const b=document.createElement('button');b.type='button';b.id='hofMenu';b.textContent='🏅 명예의 전당';b.addEventListener('click',hallOfFame);if(after&&after.parentElement)after.after(b);else body.append(b)}
+  if(!$q('updMenu')){const b=document.createElement('button');b.type='button';b.id='updMenu';b.textContent='앱 업데이트 (Play 스토어)';b.addEventListener('click',updateModal);(body.querySelector('.grid')||body).append(b)}
+}
+window.menu=menu2;try{menu=menu2}catch{}
+try{$q('homeMenu').onclick=menu2;$q('gameMenu').onclick=menu2}catch{}
+// home: 도전하기 버튼 아래 명예의 전당
+(function(){const c=$q('challengeBtn');if(!c||$q('hofHome'))return;const b=document.createElement('button');b.type='button';b.id='hofHome';b.className='secondary home-hof';b.innerHTML='🏅 명예의 전당 <small>도전 모드 TOP 50</small>';b.addEventListener('click',hallOfFame);c.after(b)})();
+// 도전 시작 화면·결과 화면에도 명예의 전당 버튼
+try{new MutationObserver(()=>{const add=(anchorId,id)=>{const a=$q(anchorId);if(!a||$q(id))return;const b=document.createElement('button');b.type='button';b.id=id;b.className=a.className||'secondary';b.textContent='🏅 명예의 전당';b.addEventListener('click',hallOfFame);a.after(b)};add('chTable','hofFromIntro');add('chTitles','hofFromEnd')}).observe(document.body,{childList:true,subtree:true})}catch{}
+})();
+</script>
 </body></html>
