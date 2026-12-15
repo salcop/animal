@@ -4319,4 +4319,106 @@ try{new MutationObserver(()=>{const add=(anchorId,id)=>{const a=$q(anchorId);if(
 @media(prefers-reduced-motion:reduce){#welcomeIntro #welcomeCast img{animation:none}}
 #modal #modalBody [data-ch-bonus],#qfChallenge [data-ch-bonus]{color:#342b21!important;background:#f3dbb1!important;text-shadow:none!important;border-color:#946a46!important}
 </style>
+<style id="qf-ui-4338">
+/* V43.38: cute stitched-patch buttons. Replaces wood planks / wood grain. Layout and behaviour unchanged. */
+:root{--u-ink:#342b21;--u-sub:#4a3626;--u-rim:#9a6a43;--u-stitch:#c99a64;--u-cream:#fff3d6;--u-speck:radial-gradient(circle at 20% 30%,#b8885314 0 1px,transparent 1.6px),radial-gradient(circle at 70% 75%,#b8885312 0 1px,transparent 1.6px)}
+#home #practice:not(:disabled),
+#home #challengeBtn:not(:disabled),
+#home #hofHome:not(:disabled),
+#home .entry-shortcuts button:not(:disabled),
+#welcomeIntro button:not(.intro-close):not(.home-resident):not(#introQuick):not(:disabled),
+#modal #modalBody button:not(.primary):not(.danger):not([aria-pressed=true]):not([aria-selected=true]):not(.active):not(.on):not(:disabled),
+#qfChallenge #chEnd .ch-btns button:not(#chAgain):not(:disabled),
+#modal #modalBody [data-ch-bonus]:not(:disabled),
+#qfChallenge [data-ch-bonus]:not(:disabled){
+ --u-art:var(--f33-hay-room);--u-solid:68%;--u-end:#fff3d659;--u-art-w:34%;
+ position:relative;background-color:var(--u-cream)!important;
+ background-image:var(--u-speck),linear-gradient(90deg,#fff3d6 0,#fff3d6 var(--u-solid),var(--u-end) 100%),var(--u-art)!important;
+ background-size:9px 9px,13px 13px,100% 100%,var(--u-art-w) 100%!important;background-position:0 0,4px 6px,0 0,right center!important;background-repeat:repeat,repeat,no-repeat,no-repeat!important;
+ color:var(--u-ink)!important;border:2px solid var(--u-rim)!important;border-radius:14px!important;
+ outline:2px dashed var(--u-stitch)!important;outline-offset:-7px!important;
+ box-shadow:inset 0 2px #fffbef,0 3px 0 #9a6a43a6!important;text-shadow:0 0 5px #fff3d6,0 0 2px #fff3d6!important;filter:none!important;font-weight:850}
+#home #survival:not(:disabled),
+#home #rulesBtn:not(:disabled),
+#welcomeIntro #introQuick:not(:disabled),
+#modal #modalBody button.primary:not([data-ch-bonus]):not(:disabled),
+#qfChallenge #chEnd .ch-btns button#chAgain:not(:disabled),
+#qfChallenge .ch-bonus-end button:not([data-ch-bonus]):not(:disabled){
+ --u-art:var(--f33-room);--u-solid:70%;--u-end:#4a2c1c40;--u-art-w:32%;
+ position:relative;background-color:#4a2c1c!important;
+ background-image:radial-gradient(circle at 30% 40%,#ffe2a812 0 1px,transparent 1.6px),linear-gradient(90deg,#4a2c1c 0,#4a2c1c var(--u-solid),var(--u-end) 100%),var(--u-art)!important;
+ background-size:10px 10px,100% 100%,var(--u-art-w) 100%!important;background-position:0 0,0 0,right center!important;background-repeat:repeat,no-repeat,no-repeat!important;
+ color:#fff6dc!important;border:2px solid #2c190f!important;border-radius:14px!important;
+ outline:2px dashed #e7bf86b3!important;outline-offset:-7px!important;
+ box-shadow:inset 0 2px #8a5a3a,0 3px 0 #2c190fcc!important;text-shadow:0 1px 0 #1d100a!important;filter:none!important;font-weight:850}
+#home #homeMenu:not(:disabled),
+#home #introReplay:not(:disabled),
+#game #gameMenu:not(:disabled),
+#modal #close:not(:disabled),
+#qfChallenge .ch-top button:not(:disabled),
+#welcomeIntro .intro-close:not(:disabled),
+#home #profileDetails:not(:disabled),
+#game #board:not(:disabled){
+ background-color:var(--u-cream)!important;background-image:var(--u-speck)!important;background-size:9px 9px,13px 13px!important;
+ color:var(--u-ink)!important;border:2px solid var(--u-rim)!important;border-radius:12px!important;
+ outline:1.5px dashed var(--u-stitch)!important;outline-offset:-5px!important;
+ box-shadow:inset 0 2px #fffbef,0 2px 0 #9a6a43a6!important;text-shadow:none!important;filter:none!important}
+#home #homeMenu i,#home #homeMenu i::before,#home #homeMenu i::after,#game #gameMenu i,#game #gameMenu i::before,#game #gameMenu i::after{background:var(--u-ink)!important;height:3px!important;width:20px!important;border-radius:3px!important}
+#home #practice:not(:disabled)::before,
+#home #challengeBtn:not(:disabled)::before,
+#home #hofHome:not(:disabled)::before,
+#home .entry-shortcuts button:not(:disabled)::before,
+#welcomeIntro button:not(.intro-close):not(.home-resident):not(#introQuick):not(:disabled)::before,
+#modal #modalBody button:not(.primary):not(.danger):not([aria-pressed=true]):not([aria-selected=true]):not(.active):not(.on):not(:disabled)::before,
+#qfChallenge #chEnd .ch-btns button:not(#chAgain):not(:disabled)::before,
+#modal #modalBody [data-ch-bonus]:not(:disabled)::before,
+#qfChallenge [data-ch-bonus]:not(:disabled)::before,
+#home #survival:not(:disabled)::before,
+#home #rulesBtn:not(:disabled)::before,
+#welcomeIntro #introQuick:not(:disabled)::before,
+#modal #modalBody button.primary:not([data-ch-bonus]):not(:disabled)::before,
+#qfChallenge #chEnd .ch-btns button#chAgain:not(:disabled)::before,
+#qfChallenge .ch-bonus-end button:not([data-ch-bonus]):not(:disabled)::before,
+#home #practice:not(:disabled)::after,
+#home #challengeBtn:not(:disabled)::after,
+#home #hofHome:not(:disabled)::after,
+#home .entry-shortcuts button:not(:disabled)::after,
+#welcomeIntro button:not(.intro-close):not(.home-resident):not(#introQuick):not(:disabled)::after,
+#modal #modalBody button:not(.primary):not(.danger):not([aria-pressed=true]):not([aria-selected=true]):not(.active):not(.on):not(:disabled)::after,
+#qfChallenge #chEnd .ch-btns button:not(#chAgain):not(:disabled)::after,
+#modal #modalBody [data-ch-bonus]:not(:disabled)::after,
+#qfChallenge [data-ch-bonus]:not(:disabled)::after,
+#home #survival:not(:disabled)::after,
+#home #rulesBtn:not(:disabled)::after,
+#welcomeIntro #introQuick:not(:disabled)::after,
+#modal #modalBody button.primary:not([data-ch-bonus]):not(:disabled)::after,
+#qfChallenge #chEnd .ch-btns button#chAgain:not(:disabled)::after,
+#qfChallenge .ch-bonus-end button:not([data-ch-bonus]):not(:disabled)::after{content:none!important;display:none!important}
+:is(#home #practice:not(:disabled),#home #challengeBtn:not(:disabled),#home #hofHome:not(:disabled),#home .entry-shortcuts button:not(:disabled),#welcomeIntro button:not(.intro-close):not(.home-resident):not(#introQuick):not(:disabled),#modal #modalBody button:not(.primary):not(.danger):not([aria-pressed=true]):not([aria-selected=true]):not(.active):not(.on):not(:disabled),#qfChallenge #chEnd .ch-btns button:not(#chAgain):not(:disabled),#modal #modalBody [data-ch-bonus]:not(:disabled),#qfChallenge [data-ch-bonus]:not(:disabled)) small,:is(#home #practice:not(:disabled),#home #challengeBtn:not(:disabled),#home #hofHome:not(:disabled),#home .entry-shortcuts button:not(:disabled),#welcomeIntro button:not(.intro-close):not(.home-resident):not(#introQuick):not(:disabled),#modal #modalBody button:not(.primary):not(.danger):not([aria-pressed=true]):not([aria-selected=true]):not(.active):not(.on):not(:disabled),#qfChallenge #chEnd .ch-btns button:not(#chAgain):not(:disabled),#modal #modalBody [data-ch-bonus]:not(:disabled),#qfChallenge [data-ch-bonus]:not(:disabled)) span:not(.qft):not([class*=qft]){color:var(--u-sub)!important}
+:is(#home #survival:not(:disabled),#home #rulesBtn:not(:disabled),#welcomeIntro #introQuick:not(:disabled),#modal #modalBody button.primary:not([data-ch-bonus]):not(:disabled),#qfChallenge #chEnd .ch-btns button#chAgain:not(:disabled),#qfChallenge .ch-bonus-end button:not([data-ch-bonus]):not(:disabled)) small{color:#ffe9bf!important}
+#home .entry-shortcuts button:not(:disabled)>span{color:#7a4a2c!important}
+#home :is(#survival,#practice,#challengeBtn,#hofHome) small,#home .entry-shortcuts small{font-size:11px!important;line-height:1.3!important;font-weight:700!important}
+#home .entry-shortcuts button{font-size:12.5px!important;min-height:78px;padding:8px 4px!important;word-break:keep-all}
+#home .entry-shortcuts button small{margin-top:3px!important;word-break:keep-all}
+#home .entry-shortcuts button:not(:disabled){--u-solid:60%;--u-end:#fff3d6bd;--u-art-w:100%}
+@media(max-width:360px){#home .entry-shortcuts button{font-size:12px!important;padding-inline:2px!important}#home .entry-shortcuts small{font-size:10px!important;letter-spacing:-.02em}}
+#home :is(#survival,#practice,#challengeBtn,#hofHome):not(:disabled){padding-top:11px!important;padding-bottom:11px!important;height:auto!important}
+#home #survival>span{position:static!important}
+#home #survival>span:nth-child(2){flex:1;text-align:left}
+#home #survival .play-mark{color:#ffd877!important}
+#home #survival .play-arrow,#home #rulesBtn span{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:#fff3d6;color:#4a2c1c!important;font-size:19px;line-height:1;box-shadow:0 2px 0 #2c190f;text-shadow:none!important}
+#home #rulesBtn span{width:28px;height:28px;font-size:15px}
+#modal #modalBody .f31-settings :is(#soundToggle,#musicToggle,#motionToggle):not(:disabled){background-color:var(--u-cream)!important;background-image:var(--u-speck)!important;background-size:9px 9px,13px 13px!important;color:var(--u-ink)!important;border:2px solid var(--u-rim)!important;border-radius:14px!important;outline:2px dashed var(--u-stitch)!important;outline-offset:-7px!important;box-shadow:inset 0 2px #fffbef,0 3px 0 #9a6a43a6!important;text-shadow:none!important;text-align:left!important;padding-left:14px!important}
+#modal #modalBody .f31-settings :is(#soundToggle,#musicToggle,#motionToggle)[aria-pressed=true]:not(:disabled){border-left:8px solid #6f8a4a!important}
+#modal #modalBody .f31-settings :is(#soundToggle,#musicToggle,#motionToggle)[aria-pressed=false]:not(:disabled){border-left:8px solid #b8a080!important;--u-art:none;background-color:#efe2c2!important}
+#home #survival:not(:disabled){--u-art:var(--home-farm)}#home #practice:not(:disabled){--u-art:var(--f33-hay-room)}#home #challengeBtn:not(:disabled){--u-art:var(--f33-room)}#home #hofHome:not(:disabled){--u-art:var(--barn-bg)}
+#home #friendBtn:not(:disabled){--u-art:var(--qfm-wall)}#home #tierBtn:not(:disabled){--u-art:var(--f33-room)}#home #leagueBtn:not(:disabled){--u-art:var(--race-track)}#home #rulesBtn:not(:disabled){--u-art:var(--qfm-wall)}
+#welcomeIntro #introQuick:not(:disabled){--u-art:var(--home-farm)}
+#welcomeIntro button:disabled:not(.home-resident):not(.intro-close),#home button.home-play:disabled{background:#e9dcbc!important;background-image:none!important;color:#5f4e3a!important;border:2px solid #b49a70!important;border-radius:14px!important;outline:none!important;box-shadow:none!important;text-shadow:none!important;opacity:1!important}
+#welcomeIntro button:disabled:not(.home-resident):not(.intro-close)::before,#welcomeIntro button:disabled:not(.home-resident):not(.intro-close)::after{content:none!important;display:none!important}
+:is(#home #practice:not(:disabled),#home #challengeBtn:not(:disabled),#home #hofHome:not(:disabled),#home .entry-shortcuts button:not(:disabled),#welcomeIntro button:not(.intro-close):not(.home-resident):not(#introQuick):not(:disabled),#modal #modalBody button:not(.primary):not(.danger):not([aria-pressed=true]):not([aria-selected=true]):not(.active):not(.on):not(:disabled),#qfChallenge #chEnd .ch-btns button:not(#chAgain):not(:disabled),#modal #modalBody [data-ch-bonus]:not(:disabled),#qfChallenge [data-ch-bonus]:not(:disabled),#home #survival:not(:disabled),#home #rulesBtn:not(:disabled),#welcomeIntro #introQuick:not(:disabled),#modal #modalBody button.primary:not([data-ch-bonus]):not(:disabled),#qfChallenge #chEnd .ch-btns button#chAgain:not(:disabled),#qfChallenge .ch-bonus-end button:not([data-ch-bonus]):not(:disabled),#home #homeMenu:not(:disabled),#home #introReplay:not(:disabled),#game #gameMenu:not(:disabled),#modal #close:not(:disabled),#qfChallenge .ch-top button:not(:disabled),#welcomeIntro .intro-close:not(:disabled),#home #profileDetails:not(:disabled),#game #board:not(:disabled)):active{transform:translateY(2px) scale(.99);box-shadow:inset 0 2px #fffbef,0 1px 0 #9a6a43a6!important}
+:is(#home #practice:not(:disabled),#home #challengeBtn:not(:disabled),#home #hofHome:not(:disabled),#home .entry-shortcuts button:not(:disabled),#welcomeIntro button:not(.intro-close):not(.home-resident):not(#introQuick):not(:disabled),#modal #modalBody button:not(.primary):not(.danger):not([aria-pressed=true]):not([aria-selected=true]):not(.active):not(.on):not(:disabled),#qfChallenge #chEnd .ch-btns button:not(#chAgain):not(:disabled),#modal #modalBody [data-ch-bonus]:not(:disabled),#qfChallenge [data-ch-bonus]:not(:disabled),#home #survival:not(:disabled),#home #rulesBtn:not(:disabled),#welcomeIntro #introQuick:not(:disabled),#modal #modalBody button.primary:not([data-ch-bonus]):not(:disabled),#qfChallenge #chEnd .ch-btns button#chAgain:not(:disabled),#qfChallenge .ch-bonus-end button:not([data-ch-bonus]):not(:disabled),#home #homeMenu:not(:disabled),#home #introReplay:not(:disabled),#game #gameMenu:not(:disabled),#modal #close:not(:disabled),#qfChallenge .ch-top button:not(:disabled),#welcomeIntro .intro-close:not(:disabled),#home #profileDetails:not(:disabled),#game #board:not(:disabled)):focus-visible{outline:3px solid #2f6f6a!important;outline-offset:2px!important}
+@media(prefers-reduced-motion:no-preference){:is(#home #practice:not(:disabled),#home #challengeBtn:not(:disabled),#home #hofHome:not(:disabled),#home .entry-shortcuts button:not(:disabled),#welcomeIntro button:not(.intro-close):not(.home-resident):not(#introQuick):not(:disabled),#modal #modalBody button:not(.primary):not(.danger):not([aria-pressed=true]):not([aria-selected=true]):not(.active):not(.on):not(:disabled),#qfChallenge #chEnd .ch-btns button:not(#chAgain):not(:disabled),#modal #modalBody [data-ch-bonus]:not(:disabled),#qfChallenge [data-ch-bonus]:not(:disabled),#home #survival:not(:disabled),#home #rulesBtn:not(:disabled),#welcomeIntro #introQuick:not(:disabled),#modal #modalBody button.primary:not([data-ch-bonus]):not(:disabled),#qfChallenge #chEnd .ch-btns button#chAgain:not(:disabled),#qfChallenge .ch-bonus-end button:not([data-ch-bonus]):not(:disabled),#home #homeMenu:not(:disabled),#home #introReplay:not(:disabled),#game #gameMenu:not(:disabled),#modal #close:not(:disabled),#qfChallenge .ch-top button:not(:disabled),#welcomeIntro .intro-close:not(:disabled),#home #profileDetails:not(:disabled),#game #board:not(:disabled)){transition:transform .08s}}
+@media(forced-colors:active){:is(#home #practice:not(:disabled),#home #challengeBtn:not(:disabled),#home #hofHome:not(:disabled),#home .entry-shortcuts button:not(:disabled),#welcomeIntro button:not(.intro-close):not(.home-resident):not(#introQuick):not(:disabled),#modal #modalBody button:not(.primary):not(.danger):not([aria-pressed=true]):not([aria-selected=true]):not(.active):not(.on):not(:disabled),#qfChallenge #chEnd .ch-btns button:not(#chAgain):not(:disabled),#modal #modalBody [data-ch-bonus]:not(:disabled),#qfChallenge [data-ch-bonus]:not(:disabled),#home #survival:not(:disabled),#home #rulesBtn:not(:disabled),#welcomeIntro #introQuick:not(:disabled),#modal #modalBody button.primary:not([data-ch-bonus]):not(:disabled),#qfChallenge #chEnd .ch-btns button#chAgain:not(:disabled),#qfChallenge .ch-bonus-end button:not([data-ch-bonus]):not(:disabled),#home #homeMenu:not(:disabled),#home #introReplay:not(:disabled),#game #gameMenu:not(:disabled),#modal #close:not(:disabled),#qfChallenge .ch-top button:not(:disabled),#welcomeIntro .intro-close:not(:disabled),#home #profileDetails:not(:disabled),#game #board:not(:disabled)){background:ButtonFace!important;color:ButtonText!important;border:1px solid ButtonText!important;outline:none!important}}
+</style>
 </body></html>
