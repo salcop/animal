@@ -3552,7 +3552,7 @@ const TITLES=[
  {min:36,w:'훈장 단', tip:'외양간 전투 뒤 동물 영웅 훈장을 받은 동물'},
  {min:40,w:'더 평등한', tip:'어떤 동물은 더 평등하다'}
 ];
-const MAXQ=50,SECS=8,LIVES=2;
+const MAXQ=50,SECS=7,LIVES=2; // V43.48: 7 s per challenge question (server CH.seconds)
 function tierOf(best){const b=Number(best);if(!Number.isFinite(b)||b<0)return -1;let t=0;for(let i=0;i<TITLES.length;i++)if(b>=TITLES[i].min)t=i;return t}
 function wordHTML(t){return E(TITLES[t].w)}
 function myBest(){try{const a=G.acc,c=a&&a.profile?a.profile.cb:undefined;if(c!==undefined&&c!==null&&Number.isFinite(Number(c)))return Number(c)}catch{}try{const v=localStorage.getItem('qfChBest');return v===null?-1:Number(v)}catch{return -1}}
@@ -3945,21 +3945,49 @@ async function earnBonus(button,initial,refresh=intro){
   toastMsg('광고 보상 확인이 늦어지고 있어요. 도전 메뉴를 다시 열어 남은 횟수를 확인해 주세요.');
  }finally{rewardBusy=false;button.disabled=false}
 }
+
+/* V43.47: waiting card between "도전 시작" and the first question (server check + run setup can take 1-2 s).
+   Shown only if the wait passes 250 ms, so fast responses never flash it. Pure presentation: no rules or timing change. */
+const PREP_LINES=['짚단을 쌓는 중…','장부에 이름 적는 중…','문제 종이를 여물통에서 꺼내는 중…','돼지가 안경을 닦는 중…','헛간 문을 여는 중…','집게에 기름칠하는 중…','연필을 깎는 중…','울타리 빗장을 푸는 중…'];
+let prepTimer=0,prepCycle=0,prepShownAt=0;
+function prepShow(){
+ const cur=document.getElementById('qfPrep');if(prepTimer||(cur&&!cur.hidden))return;   // already waiting / shown: keep going
+ prepTimer=setTimeout(()=>{
+  prepTimer=0;let el=document.getElementById('qfPrep');
+  if(!el){el=document.createElement('div');el.id='qfPrep';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+   el.innerHTML='<div class="qp-card"><div class="qp-hay" aria-hidden="true"><i></i><i></i><i></i></div><p class="qp-line"></p><small>오늘의 도전을 준비하고 있어요</small></div>';}
+  // a modal <dialog> sits in the top layer above any z-index: put the card inside it when it is open
+  const dlg=document.getElementById('modal');const host=dlg&&dlg.open?dlg:document.body;if(el.parentNode!==host)host.append(el);
+  if(dlg&&!dlg._qpWired){dlg._qpWired=1;dlg.addEventListener('close',()=>{const c=document.getElementById('qfPrep');if(c&&c.parentNode===dlg)document.body.append(c)})}
+  let k=Math.floor(Math.random()*PREP_LINES.length);
+  const line=el.querySelector('.qp-line');line.textContent=PREP_LINES[k];
+  el.hidden=false;prepShownAt=performance.now();
+  prepCycle=setInterval(()=>{k=(k+1)%PREP_LINES.length;line.textContent=PREP_LINES[k]},1100);
+ },250);
+}
+function prepHide(now){
+ clearTimeout(prepTimer);prepTimer=0;
+ const el=document.getElementById('qfPrep');if(!el||el.hidden){clearInterval(prepCycle);return}
+ const wait=now?0:Math.max(0,350-(performance.now()-prepShownAt));   // once shown, stay at least 350 ms (no flicker)
+ setTimeout(()=>{clearInterval(prepCycle);el.hidden=true},wait);
+}
 async function start(){
   if(C.busy||rewardBusy)return;
+  prepShow();
   const st=await call('status');
-  if(st?.ok&&st.left===0)return intro();
-  if(st&&st.ok&&st.left>0&&st.used<(st.daily||7)&&needAd(st.used|0,st.adEvery)){C.busy=true;try{if($q('modal').open)$q('modal').close()}catch{}toastMsg('광고 후 도전이 시작돼요.');adThen(()=>{C.busy=false;realStart()});return}
+  if(st?.ok&&st.left===0){prepHide();return intro()}
+  if(st&&st.ok&&st.left>0&&st.used<(st.daily||7)&&needAd(st.used|0,st.adEvery)){C.busy=true;try{if($q('modal').open)$q('modal').close()}catch{}prepHide(true);toastMsg('광고 후 도전이 시작돼요.');adThen(()=>{C.busy=false;realStart()});return}
   return realStart();
 }
 async function realStart(){
   if(C.busy)return;C.busy=true;
-  try{try{if(G.s&&!$q('game').hidden){toastMsg('진행 중인 판이 끝난 뒤 도전할 수 있어요.');return}}catch{}
+  try{try{if(G.s&&!$q('game').hidden){prepHide(true);toastMsg('진행 중인 판이 끝난 뒤 도전할 수 있어요.');return}}catch{}
+    prepShow();
     const j=await call('start');
     if(!j||!j.ok){if(!root.hidden&&$q('chAgain')){toastMsg(errText(j))}else{try{modal('도전 모드','<p>'+E(errText(j))+'</p>')}catch{toastMsg(errText(j))}}return}
     try{if($q('modal').open)$q('modal').close()}catch{}
     C.run=j.id;C.lives=j.lives;C.score=0;C.streak=0;C.baseBest=Number.isInteger(j.best)?j.best:myBest();C.hostLast=1;C.hostSpoke=1;C.ending=false;open();showQ(j.q);
-  }finally{C.busy=false}
+  }finally{C.busy=false;prepHide()}
 }
 function quitAsk(){
   if(!C.run){close();return}
@@ -4521,5 +4549,18 @@ try{new MutationObserver(()=>{const add=(anchorId,id)=>{const a=$q(anchorId);if(
    dark tag the upper half of the dark title text disappeared. Give the chip its own cream base under the highlight. */
 #qfChallenge .ch-name .qft{background-color:#fff3d6!important;color:#2e1c12!important;border-radius:3px;padding:0 3px!important;text-shadow:none!important}
 .actor .qft-act .qft{background-color:#fff7e8}
+</style>
+<style id="qf-prep-4347">
+#qfPrep{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#2a1b1166;padding:24px;box-sizing:border-box}
+#qfPrep[hidden]{display:none}
+#qfPrep .qp-card{width:min(300px,86vw);background:#fff3d6;border:2px solid #9a6a43;border-radius:14px;outline:2px dashed #c99a64;outline-offset:-7px;
+ box-shadow:0 4px 0 #6b4a2c99;padding:18px 16px 14px;text-align:center;color:#342b21}
+#qfPrep .qp-line{margin:10px 0 4px;font-size:17px;font-weight:900;min-height:1.4em}
+#qfPrep small{color:#5a4331;font-size:12px;font-weight:700}
+#qfPrep .qp-hay{display:flex;justify-content:center;gap:8px;height:30px;align-items:flex-end}
+#qfPrep .qp-hay i{display:block;width:26px;height:18px;border-radius:6px 6px 4px 4px;background:repeating-linear-gradient(90deg,#e8b84e 0 3px,#d9a23b 3px 6px);border:2px solid #9a6a2a;animation:qpHop .9s ease-in-out infinite}
+#qfPrep .qp-hay i:nth-child(2){animation-delay:.15s}#qfPrep .qp-hay i:nth-child(3){animation-delay:.3s}
+@keyframes qpHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){#qfPrep .qp-hay i{animation:none}}
 </style>
 </body></html>
