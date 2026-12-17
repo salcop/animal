@@ -553,7 +553,10 @@ const HomeScreen=(()=>{
  let initialized=false,bubbleTimer=0;
  const ranks=[1,2,0,8,9];
  function cleanName(value){return Array.from(String(value||'').replace(/[\u0000-\u001f\u007f]/g,'').trim()).slice(0,12).join('')||'농장 신입'}
- function persistName(){if(!initialized)return;const me=store.users.find(p=>p.id==='me');const next=cleanName($('nickname').value);if(next!==cleanName(me.name))store.nicknameEdited=true;me.name=next;$('nickname').value=me.name;save()}
+ function persistName(){if(!initialized)return;const me=store.users.find(p=>p.id==='me');const next=cleanName($('nickname').value);const changed=next!==cleanName(me.name);if(changed)store.nicknameEdited=true;me.name=next;$('nickname').value=me.name;save();if(changed)nameToServer()}
+  // V43.49: a renamed nickname goes to the server right away (0.6 s after the last edit), so the Hall of Fame shows it
+  // without waiting for the next app start. Only for players who already have a server account (guest chosen or Google linked).
+  let nameTimer=0;function nameToServer(){clearTimeout(nameTimer);nameTimer=setTimeout(()=>{try{const O=window.QFOnline,st=window.QF11&&QF11.store;if(O&&O.syncAccount&&st&&(st.accountChoice||(st.account&&st.account.linked)))O.syncAccount()}catch{}},600)}
  function cast(parent,welcome=false){parent.replaceChildren();for(const [index,tier] of ranks.entries()){const button=document.createElement('button');button.type='button';button.className='home-resident';button.setAttribute('aria-label',T[tier][0]+' 탈 캐릭터');const img=document.createElement('img');img.src=A('rank'+tier+'.png');img.alt=T[tier][0]+' 탈과 고정 복장';button.append(img);button.onclick=()=>{beep();if(welcome)return;clearTimeout(bubbleTimer);$('homeBubble').textContent=['메에~ 같이 가요!','꼬꼬! 준비됐어요?','처음엔 맨몸부터!','자리마다 규칙이 다르지.','품위 있게, 정답으로.'][index];bubbleTimer=setTimeout(()=>{if($('homeBubble'))$('homeBubble').textContent='퀴즈 한 판 어때요?'},1800)};parent.append(button)}}
  function refresh(){if(!initialized)return;const me=rankAll().get('me');for(const b of $('homeLadder').children)b.classList.toggle('mine',+b.dataset.tier===me.l)}
  function closeIntro(remember=true){if($('welcomeIntro')?.open)$('welcomeIntro').close();if(remember){store.introSeen=true;save()}}
