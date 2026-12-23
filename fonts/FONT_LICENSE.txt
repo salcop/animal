@@ -1,0 +1,5 @@
+BM JUA (배민 주아체) — BMJUA.ttf
+Copyright (c) 2014 WOOWA BROTHERS Corporation (www.woowahan.com), with Reserved Font Name "BM JUA".
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+https://openfontlicense.org
+원본 파일을 수정 없이 그대로 포함함 (게임 안 이름 'QF Jua'는 CSS 참조용 별칭).
